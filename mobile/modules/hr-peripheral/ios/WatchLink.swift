@@ -18,6 +18,9 @@ struct CompanionState: Codable, Equatable {
   /// Distance of the ended workout, for Apple Health: [seconds since `start`, metres so far]; and its average watts.
   var track: [[Double]]?
   var watts: Double?
+  /// The course of the ended workout, for apps that read it from Apple Health: [seconds since `start`, metres so far,
+  /// watts, strokes per minute], the latter two averaged since the point before.
+  var strokes: [[Double]]?
 
   var recording: Bool { start != nil && end == nil }
 }
@@ -42,7 +45,7 @@ struct WatchMessage: Codable {
   /// The state for the watch: the distance goes along only once the workout has ended.
   init(sending s: CompanionState) {
     var s = s
-    if s.recording { s.track = nil }
+    if s.recording { s.track = nil; s.strokes = nil }
     state = s
   }
 }
@@ -91,6 +94,8 @@ final class WatchLink: NSObject, HKWorkoutSessionDelegate, WCSessionDelegate {
   /// Since when no browser is connected; nil while one is.
   private var aloneSince: Date? = Date()
   private var orphanTimer: DispatchWorkItem?
+  /// Watts and stroke rate of the pings since the last point in `state.strokes`.
+  private var effort: [(Double, Double)] = []
   /// Heart rates received per channel, for the browser's test mode.
   private var viaMirror = 0, viaMessage = 0
   private let activity = HeartRateActivity()
@@ -267,12 +272,17 @@ final class WatchLink: NSObject, HKWorkoutSessionDelegate, WCSessionDelegate {
     case "start":
       // Already recording: the browser repeats itself. A real workout replaces one of the test mode.
       if state.recording, !state.test || test { return }
-      change { $0.start = now; $0.end = nil; $0.test = test; $0.track = nil; $0.watts = nil }
+      change { $0.start = now; $0.end = nil; $0.test = test; $0.track = nil; $0.watts = nil; $0.strokes = nil }
+      effort = []
     case "end" where state.recording:
-      if let m = c.metres { addDistance(m, at: now, always: true) }
+      if let m = c.metres { addDistance(m, at: now, always: true); addStrokes(m, at: now, always: true) }
       finishWorkout(at: now, watts: c.watts)
     default: // "ping" wakes the app; unknown commands are ignored
-      if let m = c.metres { addDistance(m, at: now) }
+      if let m = c.metres {
+        if let p = c.power, let r = c.rate { effort.append((p, r)) }
+        addStrokes(m, at: now)
+        addDistance(m, at: now)
+      }
       checkOrphans()
     }
   }
@@ -284,6 +294,30 @@ final class WatchLink: NSObject, HKWorkoutSessionDelegate, WCSessionDelegate {
     guard metres > last[1], now - start > last[0], always || now - start - last[0] >= 20 else { return }
     state.track = (state.track ?? []) + [[now - start, metres]]
     UserDefaults.standard.set(try? JSONEncoder().encode(state), forKey: Self.stateKey)
+  }
+
+  /// Watts and stroke rate over time, a point every 10 s (longer workouts are thinned out: it has to fit in a message).
+  private func addStrokes(_ metres: Double, at now: Double, always: Bool = false) {
+    guard state.recording, !state.test, let start = state.start, metres.isFinite, !effort.isEmpty else { return }
+    let t = (now - start).rounded(), last = state.strokes?.last?[0] ?? 0
+    guard t > last, always || t - last >= 10 else { return }
+    let n = Double(effort.count)
+    let p = effort.reduce(0) { $0 + $1.0 } / n, r = effort.reduce(0) { $0 + $1.1 } / n
+    effort = []
+    guard p.isFinite, r.isFinite else { return }
+    var all = (state.strokes ?? []) + [[t, metres.rounded(), p.rounded(), r.rounded()]]
+    if all.count > 720 { all = Self.halved(all) }
+    state.strokes = all
+    UserDefaults.standard.set(try? JSONEncoder().encode(state), forKey: Self.stateKey)
+  }
+
+  /// Every two points become one, with the averages of both.
+  private static func halved(_ points: [[Double]]) -> [[Double]] {
+    stride(from: 0, to: points.count, by: 2).map { i in
+      guard i + 1 < points.count else { return points[i] }
+      let a = points[i], b = points[i + 1]
+      return [b[0], b[1], ((a[2] + b[2]) / 2).rounded(), ((a[3] + b[3]) / 2).rounded()]
+    }
   }
 
   private func subscribersChanged(_ count: Int) {

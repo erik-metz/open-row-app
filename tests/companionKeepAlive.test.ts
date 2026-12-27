@@ -58,9 +58,10 @@ describe("Companion keepalive", () => {
     s.hrHooks.metres = () => m;
     await vi.advanceTimersByTimeAsync(s.KEEPALIVE_MS);
     m = 123.4;
+    s.hrHooks.effort = () => ({ p: 104, r: 21 });
     await vi.advanceTimersByTimeAsync(s.KEEPALIVE_MS);
     await s.companionCommand("end", false, { m: 5000, w: 90 });
-    expect(s.sent).toEqual([{ cmd: "ping" }, { cmd: "ping", m: 123 }, { cmd: "end", m: 5000, w: 90 }]);
+    expect(s.sent).toEqual([{ cmd: "ping" }, { cmd: "ping", m: 123, p: 104, r: 21 }, { cmd: "end", m: 5000, w: 90 }]);
     // an end that could not be delivered keeps its totals
     s.device.dispatchEvent(new Event("gattserverdisconnected"));
     await s.companionCommand("end", false, { m: 6000, w: 91 });

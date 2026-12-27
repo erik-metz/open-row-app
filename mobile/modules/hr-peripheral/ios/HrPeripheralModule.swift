@@ -76,7 +76,11 @@ struct BrowserCommand {
   let cmd: String
   var test = false
   var metres: Double?
+  /// average of the whole workout, with "end"
   var watts: Double?
+  /// watts and strokes per minute right now, with "ping"
+  var power: Double?
+  var rate: Double?
 }
 
 final class HrPeripheral: NSObject, CBPeripheralManagerDelegate {
@@ -273,7 +277,8 @@ final class HrPeripheral: NSObject, CBPeripheralManagerDelegate {
          let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
          let cmd = obj["cmd"] as? String {
         onCommand?(BrowserCommand(cmd: cmd, test: obj["test"] as? Bool ?? false,
-          metres: (obj["m"] as? NSNumber)?.doubleValue, watts: (obj["w"] as? NSNumber)?.doubleValue))
+          metres: (obj["m"] as? NSNumber)?.doubleValue, watts: (obj["w"] as? NSNumber)?.doubleValue,
+          power: (obj["p"] as? NSNumber)?.doubleValue, rate: (obj["r"] as? NSNumber)?.doubleValue))
         emit?("onCommand", ["cmd": cmd])
       }
     }
