@@ -759,6 +759,8 @@ const de: Messages = {
   view: {
     distance: 'Leseabstand',
     distances: { normal: 'Normal', tv: 'TV (weit weg)' },
+    fullscreen: 'Vollbild',
+    exitFullscreen: 'Vollbild beenden',
     watts: 'Watt',
     rate: 'Schlagzahl',
     perMin: '/min',

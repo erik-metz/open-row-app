@@ -499,9 +499,11 @@ tr.picked td { background: #4fb3ff14; }
 
 /* hover controls */
 /* hidden until the pointer reaches the bottom edge (or a tap there), so they never cover the tiles */
-.nv-controls { position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; gap: 10px; padding: 24px 10px 10px;
+.nv-controls { position: fixed; z-index: 3; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; gap: 10px; padding: 24px 10px 10px;
   opacity: 0; transition: opacity .2s; }
-.nv-controls:hover, .nv-controls:focus-within { opacity: 1; }
+.nv-controls:hover, .nv-controls:focus-within, .nv-controls.asking { opacity: 1; }
+.nv-controls.asking { background: #000c; align-items: center; flex-wrap: wrap; }
+.nv-ask { font-size: var(--fs-control); font-weight: 700; }
 .nv-controls button { font-size: var(--fs-control); white-space: nowrap; }
 
 /* tablet portrait: race and force stacked, the bottom row as a 3-column grid */

@@ -6,6 +6,7 @@ import { METRO_MODES } from "@/lib/audio/metronome";
 import { detectLocale, i18n } from "@/lib/i18n";
 import { ensureSettings, saveSettings, settings } from "@/lib/training/settings";
 import { appState, awake, dev, game, metro, sim, voice, wire } from "@/lib/session";
+import { fullscreen } from "@/lib/ui/fullscreen";
 import { frameHooks } from "@/lib/uiPrefs";
 import { recoverInterrupted } from "@/lib/account/sync";
 import { useAccount, useAccountSession } from "./account/useAccount";
@@ -39,9 +40,12 @@ function ClientApp() {
     // Start the audio context on the first click/key press (browsers require that).
     const unlock = () => voice.unlock();
     ["pointerdown", "keydown"].forEach((ev) => document.addEventListener(ev, unlock, { capture: true }));
-    const onVis = () => awake.onVisibility();
+    const onVis = () => awake.refresh();
     document.addEventListener("visibilitychange", onVis);
+    const offFullscreen = fullscreen.subscribe(onVis);
     const onKey = (e: KeyboardEvent) => {
+      const typing = e.target instanceof Element && !!e.target.closest("input, select, textarea");
+      if (e.key.toLowerCase() === "f" && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey && !typing) { void fullscreen.toggle(); return; }
       if ((e.key === "m" || e.key === "M") && game.s.active) {
         const next = METRO_MODES[(METRO_MODES.indexOf(metro.mode) + 1) % METRO_MODES.length];
         settings.metro = next; saveSettings();
@@ -68,6 +72,7 @@ function ClientApp() {
     return () => {
       ["pointerdown", "keydown"].forEach((ev) => document.removeEventListener(ev, unlock, { capture: true }));
       document.removeEventListener("visibilitychange", onVis);
+      offFullscreen();
       window.removeEventListener("keydown", onKey);
       cancelAnimationFrame(raf);
     };

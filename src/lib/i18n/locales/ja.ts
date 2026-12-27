@@ -759,6 +759,8 @@ const ja: Messages = {
   view: {
     distance: '表示距離',
     distances: { normal: '通常', tv: 'テレビ（遠くから）' },
+    fullscreen: '全画面表示',
+    exitFullscreen: '全画面表示を終了',
     watts: 'ワット',
     rate: 'ストロークレート',
     perMin: '/分',

@@ -39,7 +39,7 @@ npm test                    # Vitest
 
 Voice prompts (`/api/tts`): with `AZURE_SPEECH_KEY`/`AZURE_SPEECH_REGION` via Azure Speech (cached in
 Postgres), otherwise optionally via the local Python server (`TTS_LOCAL_URL=http://localhost:8090`), otherwise the browser voice.
-Without a device: use the simulation button on the home page; during training ↑/↓ = harder/easier, M = metronome, T = pacer figure.
+Without a device: use the simulation button on the home page; during training ↑/↓ = harder/easier, M = metronome, F = fullscreen, T = pacer figure.
 Settings, history and stroke data are still stored in the browser under `ruderspiel.*` (compatible with the prototype).
 
 ## Run the prototype (reference version)
