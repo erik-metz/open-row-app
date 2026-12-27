@@ -118,6 +118,10 @@ export function wire() {
   bleHooks.onLost = () => game.banner(i18n.get().m.game.connectionLost);
   hrHooks.onLost = () => { if (game.s.active) game.banner(i18n.get().m.heartRate.lost); };
   hrHooks.metres = () => (game.s.active && game.s.started && !simRun ? game.s.dispDist : null);
+  hrHooks.effort = () => {
+    const x = game.s.strokeLog.at(-1);
+    return x && now() - dev.lastActivity < 6000 ? { p: Math.round(x.p), r: Math.round(x.spm) } : { p: 0, r: 0 };
+  };
   // closing or reloading the tab during a workout also ends the Apple Watch workout (best effort)
   window.addEventListener('pagehide', () => { if (game.s.active && game.s.started && !simRun) void companionCommand('end', false, totals()); });
   // simulated heart rate follows the load relative to the steady power

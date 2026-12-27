@@ -82,8 +82,9 @@ export interface HrState {
 export const hr: HrState = { source: null, connected: false, bpm: 0, at: 0, rr: [] };
 export const hrConn = makeConnStore();
 /** Hook: the strap connection was lost (banner in the workout). */
-export const hrHooks: { onLost: () => void; onValue: (bpm: number, t: number) => void; metres: () => number | null } =
-  { onLost: () => {}, onValue: () => {}, /** metres rowed in the running workout, for Apple Health */ metres: () => null };
+export const hrHooks: { onLost: () => void; onValue: (bpm: number, t: number) => void; metres: () => number | null; effort: () => { p: number; r: number } } =
+  { onLost: () => {}, onValue: () => {}, /** metres rowed in the running workout, for Apple Health */ metres: () => null,
+    /** watts and stroke rate right now (0 while not rowing), saved with the workout as well */ effort: () => ({ p: 0, r: 0 }) };
 
 /** Apply one measurement. Readings without skin contact or with 0 bpm are ignored. */
 export function hrIn(m: HrMeasurement, state: HrState = hr, t: number = now()) {
@@ -183,7 +184,7 @@ const companion: { control: BleChar | null; status: BleChar | null; pendingEnd: 
 /** The write in flight. Web Bluetooth rejects a second GATT operation while one is running, so writes queue up. */
 let writing: Promise<void> | null = null;
 
-function writeCommand(c: BleChar, cmd: 'start' | 'end' | 'ping', test = false, totals: WorkoutTotals = {}): Promise<void> {
+function writeCommand(c: BleChar, cmd: 'start' | 'end' | 'ping', test = false, totals: WorkoutTotals & { p?: number; r?: number } = {}): Promise<void> {
   const write = () => c.writeValue(new TextEncoder().encode(JSON.stringify({ cmd, ...(test ? { test } : {}), ...totals })));
   // Without a write in flight this starts synchronously: "end" on `pagehide` has no time to wait.
   const p = writing ? writing.then(write, write) : write();
@@ -237,7 +238,7 @@ function startKeepAlive() {
     if (companion.pendingEnd) void companionCommand('end', false, companion.pendingEnd);
     else {
       const m = hrHooks.metres();
-      writeCommand(c, 'ping', false, m == null ? {} : { m: Math.round(m) }).then(() => { link.failed = 0; }, () => { link.failed++; }); // the next ping or the reconnect follows
+      writeCommand(c, 'ping', false, m == null ? {} : { m: Math.round(m), ...hrHooks.effort() }).then(() => { link.failed = 0; }, () => { link.failed++; }); // the next ping or the reconnect follows
       void checkLink();
     }
   }, KEEPALIVE_MS);

@@ -72,7 +72,11 @@ buttons. The app does not keep the screen on.
   Pings carry the metres so far (`"m"`), "end" the metres and average watts (`"m"`, `"w"`). The iPhone collects them
   (`CompanionState.track`) and the watch saves them with the workout: from watchOS 11 as `distanceRowing` samples, before
   that as the total of an old-style `HKWorkout` (`saveOld`). The iPhone must not add the distance afterwards: Fitness does
-  not show it. There is no rowing power in Apple Health, so the watts are only metadata. The `status` characteristic
+  not show it. There is no rowing power in Apple Health, so the watts are only metadata. Pings also carry the watts and
+  stroke rate of the last stroke (`"p"`, `"r"`); the iPhone averages them every 10 s (`CompanionState.strokes`) and the
+  watch saves the course as workout metadata `RowApp strokes`, JSON `[[seconds, metres, watts, strokes per minute], …]`.
+  The Dorfdüsen app reads that to pass the workout on to Strava (Strava's own Apple Health import only takes workouts of
+  Apple's Workout app), so keep the key and the format. The `status` characteristic
   returns the state of phone and watch as JSON (`WatchLink.status`, iOS only).
 - Safety nets when the browser is gone: the phone ends the workout after 3 minutes without a connected browser
   (`WatchLink.workoutOrphanTimeout`, also after Stop in the app) and the heart rate after 20 minutes
