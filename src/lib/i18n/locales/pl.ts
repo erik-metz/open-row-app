@@ -765,6 +765,8 @@ const pl: Messages = {
   view: {
     distance: 'Odległość czytania',
     distances: { normal: 'Normalna', tv: 'TV (z daleka)' },
+    fullscreen: 'Pełny ekran',
+    exitFullscreen: 'Zamknij pełny ekran',
     watts: 'Waty',
     rate: 'Tempo',
     perMin: '/min',

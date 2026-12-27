@@ -768,6 +768,8 @@ const en = {
   view: {
     distance: 'Reading distance',
     distances: { normal: 'Normal', tv: 'TV (far away)' },
+    fullscreen: 'Fullscreen',
+    exitFullscreen: 'Exit fullscreen',
     watts: 'Watts',
     rate: 'Stroke rate',
     perMin: '/min',

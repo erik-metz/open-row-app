@@ -759,6 +759,8 @@ const zh: Messages = {
   view: {
     distance: '观看距离',
     distances: { normal: '正常', tv: '电视（远距离）' },
+    fullscreen: '全屏',
+    exitFullscreen: '退出全屏',
     watts: '瓦特',
     rate: '桨频',
     perMin: '/分',

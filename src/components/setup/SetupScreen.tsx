@@ -11,6 +11,7 @@ import { saveSettings, settings, type Settings } from "@/lib/training/settings";
 import { experienceDefaults } from "@/lib/technique/settings";
 import AccountMenu from "../account/AccountMenu";
 import AccountNotice from "../account/AccountNotice";
+import FullscreenButton from "../FullscreenButton";
 import CoachOptions from "./CoachOptions";
 import ConnectStep from "./ConnectStep";
 import DisplayOptions from "./DisplayOptions";
@@ -40,6 +41,7 @@ export default function SetupScreen() {
         </div>
         <div className="st-header-tools">
           <AccountMenu />
+          <FullscreenButton className="chip" />
           <select id="lang-sel" className="st-select st-lang" aria-label={m.app.language} title={m.app.language}
             value={locale} onChange={(e) => onLang(e.target.value as Locale)}>
             {LOCALES.map((l) => <option key={l} value={l} lang={l}>{LOCALE_INFO[l].native}</option>)}

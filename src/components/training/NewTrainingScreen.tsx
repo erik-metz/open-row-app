@@ -15,6 +15,7 @@ import { saveSettings, settings } from "@/lib/training/settings";
 import { focusView, segmentInfo, StrokeLatch } from "@/lib/ui/viewModel";
 import { cssVars, viewScale, VIEW_DISTANCES, type ViewDistance } from "@/lib/ui/viewStyle";
 import { setText, type Frame, type Painter, type Register } from "./frame";
+import FullscreenButton from "../FullscreenButton";
 import DrillCard from "./DrillCard";
 import FocusStage from "./FocusStage";
 import ForceLive from "./ForceLive";
@@ -31,6 +32,8 @@ export default function NewTrainingScreen() {
   const painters = useRef(new Set<Painter>());
   const scale = useRef(1);
   const [distance, setDistance] = useState<ViewDistance>(settings.viewDistance ?? "normal");
+
+  const [ending, setEnding] = useState(false);
 
   const register = useCallback<Register>((p) => {
     painters.current.add(p);
@@ -90,9 +93,17 @@ export default function NewTrainingScreen() {
         <TimeTiles register={register} />
       </div>
       <FocusStage register={register} />
-      <div className="nv-controls">
-        <button onClick={nextDistance}>{m.view.distance}: {m.view.distances[distance]}</button>
-        <button onClick={() => { if (confirm(T.endConfirm)) game.finish(true); }}>{T.end}</button>
+      <div className={ending ? "nv-controls asking" : "nv-controls"}>
+        {/* asked in the page: a browser dialog would leave fullscreen */}
+        {ending ? <>
+          <span className="nv-ask" role="alert">{T.endConfirm}</span>
+          <button onClick={() => setEnding(false)}>{m.calibration.cancel}</button>
+          <button className="primary" onClick={() => game.finish(true)}>{T.end}</button>
+        </> : <>
+          <button onClick={nextDistance}>{m.view.distance}: {m.view.distances[distance]}</button>
+          <FullscreenButton />
+          <button onClick={() => setEnding(true)}>{T.end}</button>
+        </>}
       </div>
     </section>
   );

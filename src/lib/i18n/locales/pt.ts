@@ -759,6 +759,8 @@ const pt: Messages = {
   view: {
     distance: 'Distância de leitura',
     distances: { normal: 'Normal', tv: 'TV (de longe)' },
+    fullscreen: 'Tela cheia',
+    exitFullscreen: 'Sair da tela cheia',
     watts: 'Watts',
     rate: 'Voga',
     perMin: '/min',

@@ -759,6 +759,8 @@ const nl: Messages = {
   view: {
     distance: 'Leesafstand',
     distances: { normal: 'Normaal', tv: 'Tv (veraf)' },
+    fullscreen: 'Volledig scherm',
+    exitFullscreen: 'Volledig scherm sluiten',
     watts: 'Watt',
     rate: 'Haaltempo',
     perMin: '/min',
