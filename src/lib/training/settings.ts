@@ -41,7 +41,7 @@ export interface Settings {
   hrRest?: number;
   /** for the maximum heart-rate estimate 208 − 0.7 × age */
   birthYear?: number;
-  /** RowApp Sensor calibration (rower/calibration.ts); unset = the WP1000 defaults */
+  /** OpenRowApp Sensor calibration (rower/calibration.ts); unset = the WP1000 defaults */
   calibration?: Calibration;
   /** reading distance of the new workout display; unset = normal */
   viewDistance?: ViewDistance;

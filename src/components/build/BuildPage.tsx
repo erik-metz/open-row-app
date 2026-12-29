@@ -88,7 +88,7 @@ export default function BuildPage() {
   const download = () => {
     if (!M || !l) return;
     const solid = buildHalf(M, l.params, l);
-    const blob = new Blob([toStl(solid, `RowApp magnet ring ${stlName(l.params)}`)], { type: "model/stl" });
+    const blob = new Blob([toStl(solid, `OpenRowApp magnet ring ${stlName(l.params)}`)], { type: "model/stl" });
     solid.delete();
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);

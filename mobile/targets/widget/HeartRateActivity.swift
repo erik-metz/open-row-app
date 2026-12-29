@@ -11,7 +11,7 @@ struct HeartRateAttributes: ActivityAttributes {
 }
 
 @main
-struct RowAppWidgets: WidgetBundle {
+struct OpenRowAppWidgets: WidgetBundle {
   var body: some Widget { HeartRateActivityWidget() }
 }
 
@@ -21,7 +21,7 @@ struct HeartRateActivityWidget: Widget {
   var body: some WidgetConfiguration {
     ActivityConfiguration(for: HeartRateAttributes.self) { context in
       HStack {
-        Text(verbatim: "RowApp").font(.headline)
+        Text(verbatim: "OpenRowApp").font(.headline)
         Spacer()
         heart
         value(context).font(.system(size: 40, weight: .bold))

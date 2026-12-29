@@ -1,9 +1,9 @@
 "use client";
-/** Calibration round (RowApp Sensor only, ~3 minutes): reset the board computer, row 30 calm strokes, let go and
+/** Calibration round (OpenRowApp Sensor only, ~3 minutes): reset the board computer, row 30 calm strokes, let go and
  *  sit still while the flywheel coasts, then type in what the board computer shows. Saves the water drag from the
  *  spin-down, and – only if chosen – the inertia that matches the board computer's distance (rower/calibration.ts). */
 import { useEffect, useRef, useState } from "react";
-import { sensor, sensorHooks } from "@/lib/ble/rowappSensor";
+import { sensor, sensorHooks } from "@/lib/ble/openRowAppSensor";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { CAL_STROKES, calibratedProfile, evaluateRound, type CalResult } from "@/lib/rower/calibration";
 import { WP1000 } from "@/lib/rower/engine";

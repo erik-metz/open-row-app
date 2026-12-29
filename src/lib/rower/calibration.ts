@@ -1,4 +1,4 @@
-/** Calibration round (RowApp Sensor only). Pure helpers, tested:
+/** Calibration round (OpenRowApp Sensor only). Pure helpers, tested:
  *  - spin-down: after the last stroke the flywheel coasts; 1/ω grows linearly with time, slope = k / I
  *    (the water drag, which changes with the fill level);
  *  - the board computer: its stroke count checks the stroke detection, its distance gives the inertia that would
@@ -55,7 +55,7 @@ export function spinDownRatio(deltasUs: number[], impulsesPerRev = WP1000.impuls
   return { ratio, r2, n };
 }
 
-/** Inertia at which RowApp's distance would equal the board computer's (distance ∝ I^⅓). */
+/** Inertia at which OpenRowApp's distance would equal the board computer's (distance ∝ I^⅓). */
 export const consoleInertia = (inertia: number, rowAppM: number, consoleM: number) =>
   rowAppM > 0 && consoleM > 0 ? inertia * (consoleM / rowAppM) ** 3 : inertia;
 
@@ -66,7 +66,7 @@ export function calibratedProfile(cal: Calibration | undefined, base: RowerProfi
   return { ...base, inertia, drag: inertia * ratio, dragRange: [inertia * DRAG_RATIO_RANGE[0], inertia * DRAG_RATIO_RANGE[1]] };
 }
 
-/** Result of a round: what the board computer and RowApp counted. */
+/** Result of a round: what the board computer and OpenRowApp counted. */
 export interface CalResult {
   strokes: number; consoleStrokes: number | null;
   distance: number; consoleDistance: number | null;
@@ -75,7 +75,7 @@ export interface CalResult {
   /** inertia that would match the board computer's distance, and the factor on the watts it would mean */
   matchInertia: number | null;
   powerFactor: number | null;
-  /** stroke detection: |RowApp − console| ≤ 1 */
+  /** stroke detection: |OpenRowApp − console| ≤ 1 */
   strokesOk: boolean | null;
 }
 

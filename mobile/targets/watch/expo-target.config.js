@@ -2,8 +2,8 @@
 /** @type {import('@bacons/apple-targets/app.plugin').ConfigFunction} */
 module.exports = () => ({
   type: 'watch',
-  name: 'RowAppWatch',
-  displayName: 'RowApp',
+  name: 'OpenRowAppWatch',
+  displayName: 'OpenRowApp',
   bundleIdentifier: '.watchkitapp',
   icon: '../../assets/icon.png',
   colors: { $accent: '#3fb6ff' },

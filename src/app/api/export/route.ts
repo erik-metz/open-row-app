@@ -19,7 +19,7 @@ export function GET() {
     return new Response(JSON.stringify(body, null, 1), {
       headers: {
         "content-type": "application/json; charset=utf-8",
-        "content-disposition": `attachment; filename="rowapp-export-${body.exportedAt.slice(0, 10)}.json"`,
+        "content-disposition": `attachment; filename="openrowapp-export-${body.exportedAt.slice(0, 10)}.json"`,
       },
     });
   });

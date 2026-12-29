@@ -2,8 +2,8 @@
 /** @type {import('@bacons/apple-targets/app.plugin').ConfigFunction} */
 module.exports = () => ({
   type: 'widget',
-  name: 'RowAppWidget',
-  displayName: 'RowApp',
+  name: 'OpenRowAppWidget',
+  displayName: 'OpenRowApp',
   bundleIdentifier: '.widget',
   deploymentTarget: '18.0',
   frameworks: ['WidgetKit', 'SwiftUI', 'ActivityKit'],

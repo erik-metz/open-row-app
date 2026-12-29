@@ -6,7 +6,7 @@ export const forces = {
   list: [] as number[][],
   analyses: [] as (CurveAnalysis | null)[],
   lastAt: 0,
-  /** force curve of the drive that is going on (RowApp Sensor), null between drives */
+  /** force curve of the drive that is going on (OpenRowApp Sensor), null between drives */
   live: null as number[] | null,
   /** Hooks: new analysis (for the workout), new curve (redraw). */
   onCurve: (_a: CurveAnalysis) => {},

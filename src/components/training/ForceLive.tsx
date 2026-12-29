@@ -1,7 +1,7 @@
 "use client";
 /** Simplified force display (Plan 5): green target area, the last stroke as a line, legs | back | arms as three
  *  colored fields (orange = the fault, green = clean), the technique score and at most one short cue.
- *  Redrawn when a new stroke curve arrives, and after every impulse of the drive with the RowApp Sensor (live). */
+ *  Redrawn when a new stroke curve arrives, and after every impulse of the drive with the OpenRowApp Sensor (live). */
 import { useEffect, useRef } from "react";
 import { targetMean } from "@/lib/analysis/curve";
 import { forces } from "@/lib/session";

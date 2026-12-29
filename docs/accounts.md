@@ -1,6 +1,6 @@
 # Accounts, profile and workout history (plans 2 + 4)
 
-RowApp works without an account: settings, history and fitness tests stay in the browser (`ruderspiel.*` in
+OpenRowApp works without an account: settings, history and fitness tests stay in the browser (`ruderspiel.*` in
 localStorage). With an account (Neon Auth) they are also stored in Neon Postgres.
 
 ## How it works
@@ -30,7 +30,7 @@ localStorage). With an account (Neon Auth) they are also stored in Neon Postgres
 | `POST /api/import` | one batch (≤ 10 workouts) of the local history; idempotent by client id |
 | `GET /api/bests` | personal best per plan key with its track (ghost boat) |
 | `GET /api/export` | everything as one JSON file |
-| `DELETE /api/account` | delete all RowApp rows and the Neon Auth user |
+| `DELETE /api/account` | delete all OpenRowApp rows and the Neon Auth user |
 
 Workouts are keyed by a client id (`userId + clientId` is unique): a UUID for new runs, `local-<date>-<key>` for runs
 saved before accounts existed. Repeating an upload, a checkpoint or the import never creates duplicates, and a late
@@ -52,7 +52,7 @@ checkpoint never overwrites a finished workout. Payloads are loose: unknown fiel
 ### Account deletion
 
 Managed Neon Auth does not expose Better Auth's `delete-user` endpoint. `DELETE /api/account` therefore deletes the
-row in the branch's `neon_auth."user"` table (sessions and linked accounts cascade), after deleting all RowApp rows.
+row in the branch's `neon_auth."user"` table (sessions and linked accounts cascade), after deleting all OpenRowApp rows.
 The browser then signs out to clear the cached session cookie.
 
 ## Setup that needs your own credentials (TODO)
@@ -71,7 +71,7 @@ Development uses Neon's shared Google keys. Before launch:
 
 Not enabled yet (Apple rejects shared credentials).
 
-1. Apple Developer → Identifiers → a **Services ID** (e.g. `app.rowapp.signin`) with "Sign in with Apple".
+1. Apple Developer → Identifiers → a **Services ID** (e.g. `app.openrowapp.signin`) with "Sign in with Apple".
    Return URL: `{NEON_AUTH_BASE_URL}/callback/apple` (HTTPS only, no localhost).
 2. Keys → a key with "Sign in with Apple" → download the `.p8`, note the Key ID; Team ID is `GS338K2H7M`.
 3. `neon neon-auth oauth-provider add --provider-id apple --oauth-client-id <services id> --oauth-client-secret-file AuthKey_XXXX.p8 --apple-team-id GS338K2H7M --apple-key-id <key id> --project-id jolly-frost-90778708 --profile rowapp`

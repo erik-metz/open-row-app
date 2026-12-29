@@ -4,7 +4,7 @@
 import Link from "next/link";
 import { useEffect, useReducer, useSyncExternalStore } from "react";
 import { bleConnect } from "@/lib/ble/esp";
-import { sensor } from "@/lib/ble/rowappSensor";
+import { sensor } from "@/lib/ble/openRowAppSensor";
 import { appState } from "@/lib/session";
 import { conn, type ConnStatus } from "@/lib/ble/conn";
 import { currentHr, hrConn, hrConnect } from "@/lib/ble/heartRate";

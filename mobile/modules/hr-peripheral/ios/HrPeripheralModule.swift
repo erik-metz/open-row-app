@@ -2,7 +2,7 @@ import CoreBluetooth
 import ExpoModulesCore
 
 /// Makes the phone look like a standard Bluetooth heart-rate strap (GATT Heart Rate service 0x180D),
-/// so the RowApp browser can connect to it with its normal "connect heart rate" button.
+/// so the OpenRowApp browser can connect to it with its normal "connect heart rate" button.
 public class HrPeripheralModule: Module {
   private var ble: HrPeripheral { HrPeripheral.shared }
   private var watch: WatchLink { WatchLink.shared }
@@ -64,7 +64,7 @@ public class HrPeripheralModule: Module {
 private let hrService = CBUUID(string: "180D")
 private let hrMeasurement = CBUUID(string: "2A37")
 private let bodySensorLocation = CBUUID(string: "2A38")
-/// RowApp companion service: the browser writes JSON commands ({"cmd":"start"} / {"cmd":"end"} / {"cmd":"ping"}, with
+/// OpenRowApp companion service: the browser writes JSON commands ({"cmd":"start"} / {"cmd":"end"} / {"cmd":"ping"}, with
 /// "test": true from its test mode, "m": metres so far, "w": average watts) and reads the state of the phone and the watch as JSON.
 /// Keep in sync with COMPANION_UUID in src/lib/ble/heartRate.ts (web app).
 private let companionService = CBUUID(string: "FBD74837-DB3D-4D39-BAAE-B76BC721E8DA")
@@ -86,7 +86,7 @@ struct BrowserCommand {
 final class HrPeripheral: NSObject, CBPeripheralManagerDelegate {
   /// One instance for the JS module and the watch link (which may start it while the app runs in the background).
   static let shared = HrPeripheral()
-  static let defaultName = "RowApp HR"
+  static let defaultName = "OpenRowApp HR"
 
   var emit: ((String, [String: Any]) -> Void)?
   /// Commands written by the browser to the companion service.

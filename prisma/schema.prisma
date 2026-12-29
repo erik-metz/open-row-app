@@ -1,4 +1,4 @@
-// RowApp – database schema (Neon Postgres).
+// OpenRowApp – database schema (Neon Postgres).
 // Users and sessions are managed by Neon Auth in the schema `neon_auth` (not here).
 // `userId` columns hold the Neon Auth user id; every query is scoped by it.
 // Payloads sent by the browser are also kept as raw JSON (`raw`, `settings`), so fields added later

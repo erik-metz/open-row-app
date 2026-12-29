@@ -1,7 +1,7 @@
 """Split magnet ring for a 26 mm shaft (Christopeit WP1000). Both halves are identical: print the part twice.
 Needs: pip install build123d     All sizes in mm.
 
-This is the original model printed for the WP1000. The generator on the RowApp page /build
+This is the original model printed for the WP1000. The generator on the OpenRowApp page /build
 (src/lib/hardware/magnetRing.ts) is a port of it that adapts the sizes to other shafts and magnets."""
 from math import hypot
 from build123d import *

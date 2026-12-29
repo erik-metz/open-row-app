@@ -2,7 +2,7 @@ Pod::Spec.new do |s|
   s.name           = 'HrPeripheral'
   s.version        = '1.0.0'
   s.summary        = 'Broadcast heart rate as a Bluetooth heart-rate strap'
-  s.description    = 'GATT Heart Rate service (0x180D) peripheral for the RowApp companion app'
+  s.description    = 'GATT Heart Rate service (0x180D) peripheral for the OpenRowApp companion app'
   s.author         = ''
   s.homepage       = 'https://github.com/erik-metz/rowapp'
   s.platforms      = { :ios => '18.0' }

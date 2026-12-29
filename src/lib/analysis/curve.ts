@@ -29,12 +29,12 @@ export function seenBySensor(f: (x: number) => number, x: number, w: number): nu
 }
 
 /** Which measurement the force curves come from: `esp` = ESP Rowing Monitor (its own drive detection, the curve
- *  starts near zero), `sensor` = the RowApp Sensor, whose curves come from rower/engine.ts. Set on connect. */
+ *  starts near zero), `sensor` = the OpenRowApp Sensor, whose curves come from rower/engine.ts. Set on connect. */
 export type CurveModel = 'esp' | 'sensor';
 export const curveModel: { kind: CurveModel } = { kind: 'esp' };
 export function setCurveModel(kind: CurveModel) { curveModel.kind = kind; }
 
-/** Simulated stroke cycle for the RowApp Sensor model: 24 strokes/min, 0.85 s drive. The shape barely changes with
+/** Simulated stroke cycle for the OpenRowApp Sensor model: 24 strokes/min, 0.85 s drive. The shape barely changes with
  *  rate and force (the drag torque grows with the force like everything else). */
 const SIM_SPM = 24, SIM_DRIVE = 0.85, SIM_PEAK = 600, SIM_STEP = 2e-4, SIM_CYCLES = 8;
 
@@ -161,7 +161,7 @@ export function topIssue(analyses: (CurveAnalysis | null)[]): [IssueKey, number]
 
 const simShapes = new Map<string, number[]>();
 /** Simulated force curve (for testing without a device): a handle force (good, late peak, early peak or with a
- *  dip) as the active measurement reports it (`seenBySensor`, or `engineSeen` for the RowApp Sensor). */
+ *  dip) as the active measurement reports it (`seenBySensor`, or `engineSeen` for the OpenRowApp Sensor). */
 export function simCurve(power: number, cyc: number, rnd: () => number = Math.random, model: CurveModel = curveModel.kind): number[] {
   // energy per stroke / stroke length ≈ mean force
   const meanF = (power * cyc) / 1.2, peak = meanF / 0.62;

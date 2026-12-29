@@ -36,7 +36,7 @@ export default function SetupScreen() {
     <div id="setup">
       <header className="st-header">
         <div>
-          <h1>RowApp</h1>
+          <h1>OpenRowApp</h1>
           <p className="sub">{m.app.subtitle}</p>
         </div>
         <div className="st-header-tools">

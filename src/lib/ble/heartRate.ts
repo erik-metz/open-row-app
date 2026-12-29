@@ -5,7 +5,7 @@ import { makeConnStore } from './conn';
 
 export const HR_UUID = { service: 0x180d, measurement: 0x2a37 };
 
-/** Extra service of the RowApp companion app (iPhone/Android acting as the heart-rate strap, Plan 11).
+/** Extra service of the OpenRowApp companion app (iPhone/Android acting as the heart-rate strap, Plan 11).
  *  `control`: the browser writes JSON commands, e.g. {"cmd":"start"} on the first strokes and {"cmd":"end"} at the end,
  *  so the Apple Watch workout runs exactly as long as the rowing workout, and {"cmd":"ping"} to keep the app awake.
  *  Pings carry the metres so far ("m"), "end" the metres and the average watts ("m", "w"), for Apple Health.
@@ -176,7 +176,7 @@ async function setup() {
 /** What Apple Health gets with the end of a workout: metres and average watts. */
 export interface WorkoutTotals { m?: number; w?: number }
 
-/** Control channel to the RowApp companion app, if the connected "strap" is one.
+/** Control channel to the OpenRowApp companion app, if the connected "strap" is one.
  *  `pendingEnd`: an "end" that could not be delivered (connection lost at that moment); sent after the reconnect,
  *  so the watch workout never keeps running after the rowing workout. */
 const companion: { control: BleChar | null; status: BleChar | null; pendingEnd: WorkoutTotals | null } = { control: null, status: null, pendingEnd: null };
@@ -194,7 +194,7 @@ function writeCommand(c: BleChar, cmd: 'start' | 'end' | 'ping', test = false, t
   return p;
 }
 
-/** Is the connected "strap" the RowApp companion app? */
+/** Is the connected "strap" the OpenRowApp companion app? */
 export const isCompanion = () => hr.connected && hr.source === 'ble' && !!companion.control;
 
 /** Ask the companion app for its state; null for a normal strap, an older app, or when it does not answer. */

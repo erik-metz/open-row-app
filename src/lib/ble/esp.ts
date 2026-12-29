@@ -1,8 +1,8 @@
-/** Web Bluetooth to the rowing machine: the RowApp Sensor (own firmware, impulses only, see ble/rowappSensor.ts)
+/** Web Bluetooth to the rowing machine: the OpenRowApp Sensor (own firmware, impulses only, see ble/openRowAppSensor.ts)
  *  or the ESP Rowing Monitor (Cycling Power 0x1818, FTMS rower, extended services; as in prototype/app.js). */
 import { conn } from './conn';
 import { dataIn, dev } from './device';
-import { sensor, SENSOR_UUID } from './rowappSensor';
+import { sensor, SENSOR_UUID } from './openRowAppSensor';
 import { setCurveModel } from '../analysis/curve';
 
 export const UUID = {
@@ -66,7 +66,8 @@ export async function bleConnect(noBluetooth: string) {
   conn.set('searching');
   try {
     ble.device = await nav.bluetooth.requestDevice({
-      filters: [{ namePrefix: 'ESP Rowing' }, { namePrefix: 'RowApp' }],
+      // 'RowApp': sensors flashed before the app was renamed to OpenRowApp
+      filters: [{ namePrefix: 'ESP Rowing' }, { namePrefix: 'OpenRowApp' }, { namePrefix: 'RowApp' }],
       optionalServices: [UUID.cps, UUID.ftms, UUID.csc, UUID.ext, SENSOR_UUID.service],
     });
   } catch { conn.set('idle'); return; }
@@ -84,7 +85,7 @@ async function bleSetup() {
     ble.forceCurve = false;
     const server = await ble.device!.gatt.connect();
     let base = false;
-    // RowApp Sensor: impulses only, the physics runs in the browser
+    // OpenRowApp Sensor: impulses only, the physics runs in the browser
     try {
       const ch = await (await server.getPrimaryService(SENSOR_UUID.service)).getCharacteristic(SENSOR_UUID.impulses);
       sensor.start();
@@ -94,7 +95,7 @@ async function bleSetup() {
       dev.source = 'ble'; dev.connected = true;
       conn.set('connected', true, ble.device!.name || undefined);
       return;
-    } catch { /* not a RowApp Sensor: ESP Rowing Monitor */ }
+    } catch { /* not an OpenRowApp Sensor: ESP Rowing Monitor */ }
     setCurveModel('esp');
     try {
       const ch = await (await server.getPrimaryService(UUID.cps)).getCharacteristic(UUID.cpm);

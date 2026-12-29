@@ -1,8 +1,8 @@
 {
   "ios": {
-    "NSBluetoothAlwaysUsageDescription": "RowApp usa Bluetooth para enviar tu pulso al entrenamiento de RowApp en tu navegador.",
-    "CFBundleDisplayName": "RowApp",
-    "NSHealthShareUsageDescription": "RowApp lee tu pulso durante el entrenamiento de remo y lo envía al entrenamiento de RowApp.",
-    "NSHealthUpdateUsageDescription": "RowApp guarda tu entrenamiento de remo en Apple Salud."
+    "NSBluetoothAlwaysUsageDescription": "OpenRowApp usa Bluetooth para enviar tu pulso al entrenamiento de OpenRowApp en tu navegador.",
+    "CFBundleDisplayName": "OpenRowApp",
+    "NSHealthShareUsageDescription": "OpenRowApp lee tu pulso durante el entrenamiento de remo y lo envía al entrenamiento de OpenRowApp.",
+    "NSHealthUpdateUsageDescription": "OpenRowApp guarda tu entrenamiento de remo en Apple Salud."
   }
 }

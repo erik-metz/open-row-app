@@ -5,7 +5,7 @@ export type PeripheralState = {
   bluetooth: BluetoothState;
   /** the phone is advertising the heart-rate service */
   advertising: boolean;
-  /** number of connected devices (e.g. the RowApp browser) that receive heart-rate notifications */
+  /** number of connected devices (e.g. the OpenRowApp browser) that receive heart-rate notifications */
   subscribers: number;
 };
 
@@ -21,9 +21,9 @@ export type WatchState = {
   bpm: number;
   /** an Apple Watch is paired with this iPhone */
   paired: boolean;
-  /** the RowApp watch app is installed on the paired watch */
+  /** the OpenRowApp watch app is installed on the paired watch */
   installed: boolean;
-  /** the user allowed RowApp to save workouts to Apple Health */
+  /** the user allowed OpenRowApp to save workouts to Apple Health */
   authorized: boolean;
 };
 
@@ -32,6 +32,6 @@ export type HrPeripheralModuleEvents = {
   onState: (state: PeripheralState) => void;
   onSubscribers: (e: { subscribers: number }) => void;
   onError: (e: { message: string }) => void;
-  /** a command written by the RowApp browser to the companion service */
+  /** a command written by the OpenRowApp browser to the companion service */
   onCommand: (e: { cmd: string }) => void;
 };

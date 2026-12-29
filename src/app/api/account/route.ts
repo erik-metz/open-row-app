@@ -1,6 +1,6 @@
 import { withUser } from "@/lib/server/api";
 
-/** Delete the account: all RowApp data, then the Neon Auth user with its sessions. The browser signs out afterwards. */
+/** Delete the account: all OpenRowApp data, then the Neon Auth user with its sessions. The browser signs out afterwards. */
 export function DELETE() {
   return withUser(async (userId, store) => {
     await store.deleteUserData(userId);

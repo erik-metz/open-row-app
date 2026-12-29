@@ -18,7 +18,7 @@ import SelfTestScreen from "./SelfTestScreen";
 
 const subscribeNoop = () => () => {};
 
-export default function RowApp() {
+export default function OpenRowApp() {
   // Render in the browser only: settings and history live in localStorage.
   const isClient = useSyncExternalStore(subscribeNoop, () => true, () => false);
   if (!isClient) return null;

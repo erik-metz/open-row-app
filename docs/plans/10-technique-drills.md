@@ -44,7 +44,7 @@ This is what rowing coaches call *drills* or *focus strokes*: a few minutes wher
    time, force curve, stroke length estimate). Drills that cannot be measured (grip, breathing, gaze) are “feel” drills:
    no score, only the cue.
 6. **Safe by default.** Advanced drills (feet out, eyes closed, power 10) are opt-in.
-7. **Works on every rower.** RowApp is not WP1000-only: drills declare what they need from the machine
+7. **Works on every rower.** OpenRowApp is not WP1000-only: drills declare what they need from the machine
    (`requires`), and the device profile says what the machine has. Drills that don't fit are never offered.
 8. **Name and meaning.** The coach always says both: the drill's name (rowing jargon, e.g. “pick drill”) and the
    one-sentence description. The library page shows both too.
@@ -143,7 +143,7 @@ lengths, slide fractions, rate ladders up/down).
 
 ## Machine compatibility
 
-RowApp should work with any rower that speaks the supported Bluetooth protocols, not only the WP1000. So:
+OpenRowApp should work with any rower that speaks the supported Bluetooth protocols, not only the WP1000. So:
 
 - **Device profile** (part of the profile in Plan 2, editable in the settings): rower type `water | air | magnetic |
   other`, `adjustableStraps` (yes/no), `forceCurve` (does the machine send force curves?), name.
@@ -298,7 +298,7 @@ interface Drill {
    (or once locally). See “Experience profile” and the frequency rules above.
 2. **Points and ghost boat:** drills earn points; best times and the ghost boat compare only workouts with the
    same technique setting.
-3. **Feet out / machine-specific drills:** kept, but gated by the device profile – RowApp is meant for all rowers.
+3. **Feet out / machine-specific drills:** kept, but gated by the device profile – OpenRowApp is meant for all rowers.
 4. **Jargon:** the coach says both the drill name and the description.
 
 ## Follow-ups in other plans

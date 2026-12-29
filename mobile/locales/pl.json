@@ -1,8 +1,8 @@
 {
   "ios": {
-    "NSBluetoothAlwaysUsageDescription": "RowApp używa Bluetooth, aby wysyłać tętno do treningu RowApp w przeglądarce.",
-    "CFBundleDisplayName": "RowApp",
-    "NSHealthShareUsageDescription": "RowApp odczytuje tętno podczas treningu wioślarskiego i wysyła je do treningu RowApp.",
-    "NSHealthUpdateUsageDescription": "RowApp zapisuje trening wioślarski w aplikacji Zdrowie."
+    "NSBluetoothAlwaysUsageDescription": "OpenRowApp używa Bluetooth, aby wysyłać tętno do treningu OpenRowApp w przeglądarce.",
+    "CFBundleDisplayName": "OpenRowApp",
+    "NSHealthShareUsageDescription": "OpenRowApp odczytuje tętno podczas treningu wioślarskiego i wysyła je do treningu OpenRowApp.",
+    "NSHealthUpdateUsageDescription": "OpenRowApp zapisuje trening wioślarski w aplikacji Zdrowie."
   }
 }

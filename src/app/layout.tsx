@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "RowApp",
+  title: "OpenRowApp",
   description: "Rowing workouts as a game – coach boat, sprints and force-curve analysis for the smart water rower",
 };
 
