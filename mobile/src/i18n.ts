@@ -14,10 +14,10 @@ export interface Messages {
 }
 
 const en: Messages = {
-  title: 'RowApp Heart Rate',
+  title: 'OpenRowApp Heart Rate',
   bluetooth: {
     off: 'Bluetooth is off. Turn it on to broadcast.',
-    unauthorized: 'RowApp may not use Bluetooth. Allow it in Settings.',
+    unauthorized: 'OpenRowApp may not use Bluetooth. Allow it in Settings.',
     unsupported: 'This device cannot act as a Bluetooth heart-rate sensor.',
     denied: 'Bluetooth permission was denied.',
     openSettings: 'Open Settings',
@@ -27,15 +27,15 @@ const en: Messages = {
   bpm: 'bpm',
   watch: {
     notPaired: 'No Apple Watch is paired with this iPhone.',
-    install: 'Install RowApp on the watch: Watch app → My Watch → Available Apps. Then tap Connect again.',
+    install: 'Install OpenRowApp on the watch: Watch app → My Watch → Available Apps. Then tap Connect again.',
   },
 };
 
 const de: Messages = {
-  title: 'RowApp Herzfrequenz',
+  title: 'OpenRowApp Herzfrequenz',
   bluetooth: {
     off: 'Bluetooth ist aus. Schalte es ein, um zu senden.',
-    unauthorized: 'RowApp darf Bluetooth nicht nutzen. Erlaube es in den Einstellungen.',
+    unauthorized: 'OpenRowApp darf Bluetooth nicht nutzen. Erlaube es in den Einstellungen.',
     unsupported: 'Dieses Gerät kann nicht als Bluetooth-Pulssensor senden.',
     denied: 'Die Bluetooth-Berechtigung wurde abgelehnt.',
     openSettings: 'Einstellungen öffnen',
@@ -45,15 +45,15 @@ const de: Messages = {
   bpm: 'S/min',
   watch: {
     notPaired: 'Mit diesem iPhone ist keine Apple Watch gekoppelt.',
-    install: 'Installiere RowApp auf der Uhr: Watch-App → Meine Watch → Verfügbare Apps. Tippe danach nochmal auf Verbinden.',
+    install: 'Installiere OpenRowApp auf der Uhr: Watch-App → Meine Watch → Verfügbare Apps. Tippe danach nochmal auf Verbinden.',
   },
 };
 
 const es: Messages = {
-  title: 'RowApp Frecuencia cardíaca',
+  title: 'OpenRowApp Frecuencia cardíaca',
   bluetooth: {
     off: 'El Bluetooth está desactivado. Actívalo para emitir.',
-    unauthorized: 'RowApp no puede usar Bluetooth. Permítelo en Ajustes.',
+    unauthorized: 'OpenRowApp no puede usar Bluetooth. Permítelo en Ajustes.',
     unsupported: 'Este dispositivo no puede actuar como sensor de pulso Bluetooth.',
     denied: 'Se denegó el permiso de Bluetooth.',
     openSettings: 'Abrir Ajustes',
@@ -63,15 +63,15 @@ const es: Messages = {
   bpm: 'ppm',
   watch: {
     notPaired: 'No hay ningún Apple Watch enlazado con este iPhone.',
-    install: 'Instala RowApp en el reloj: app Watch → Mi reloj → Apps disponibles. Después toca Conectar de nuevo.',
+    install: 'Instala OpenRowApp en el reloj: app Watch → Mi reloj → Apps disponibles. Después toca Conectar de nuevo.',
   },
 };
 
 const fr: Messages = {
-  title: 'RowApp Fréquence cardiaque',
+  title: 'OpenRowApp Fréquence cardiaque',
   bluetooth: {
     off: 'Le Bluetooth est désactivé. Active-le pour diffuser.',
-    unauthorized: 'RowApp n’a pas accès au Bluetooth. Autorise-le dans Réglages.',
+    unauthorized: 'OpenRowApp n’a pas accès au Bluetooth. Autorise-le dans Réglages.',
     unsupported: 'Cet appareil ne peut pas servir de capteur cardio Bluetooth.',
     denied: 'L’autorisation Bluetooth a été refusée.',
     openSettings: 'Ouvrir Réglages',
@@ -81,15 +81,15 @@ const fr: Messages = {
   bpm: 'bpm',
   watch: {
     notPaired: 'Aucune Apple Watch n’est jumelée avec cet iPhone.',
-    install: 'Installe RowApp sur la montre : app Watch → Ma montre → Apps disponibles. Touche ensuite à nouveau Connecter.',
+    install: 'Installe OpenRowApp sur la montre : app Watch → Ma montre → Apps disponibles. Touche ensuite à nouveau Connecter.',
   },
 };
 
 const it: Messages = {
-  title: 'RowApp Frequenza cardiaca',
+  title: 'OpenRowApp Frequenza cardiaca',
   bluetooth: {
     off: 'Il Bluetooth è spento. Accendilo per trasmettere.',
-    unauthorized: 'RowApp non può usare il Bluetooth. Consentilo in Impostazioni.',
+    unauthorized: 'OpenRowApp non può usare il Bluetooth. Consentilo in Impostazioni.',
     unsupported: 'Questo dispositivo non può fare da sensore cardio Bluetooth.',
     denied: 'Il permesso Bluetooth è stato negato.',
     openSettings: 'Apri Impostazioni',
@@ -99,15 +99,15 @@ const it: Messages = {
   bpm: 'bpm',
   watch: {
     notPaired: 'Nessun Apple Watch è abbinato a questo iPhone.',
-    install: 'Installa RowApp sull’orologio: app Watch → Il mio orologio → App disponibili. Poi tocca di nuovo Collega.',
+    install: 'Installa OpenRowApp sull’orologio: app Watch → Il mio orologio → App disponibili. Poi tocca di nuovo Collega.',
   },
 };
 
 const pt: Messages = {
-  title: 'RowApp Frequência cardíaca',
+  title: 'OpenRowApp Frequência cardíaca',
   bluetooth: {
     off: 'O Bluetooth está desligado. Ligue-o para transmitir.',
-    unauthorized: 'A RowApp não pode usar o Bluetooth. Permita nos Ajustes.',
+    unauthorized: 'A OpenRowApp não pode usar o Bluetooth. Permita nos Ajustes.',
     unsupported: 'Este dispositivo não pode atuar como sensor de pulso Bluetooth.',
     denied: 'A permissão de Bluetooth foi negada.',
     openSettings: 'Abrir Ajustes',
@@ -117,15 +117,15 @@ const pt: Messages = {
   bpm: 'bpm',
   watch: {
     notPaired: 'Nenhum Apple Watch está emparelhado com este iPhone.',
-    install: 'Instala o RowApp no relógio: app Watch → O meu relógio → Apps disponíveis. Depois toca de novo em Ligar.',
+    install: 'Instala o OpenRowApp no relógio: app Watch → O meu relógio → Apps disponíveis. Depois toca de novo em Ligar.',
   },
 };
 
 const nl: Messages = {
-  title: 'RowApp Hartslag',
+  title: 'OpenRowApp Hartslag',
   bluetooth: {
     off: 'Bluetooth staat uit. Zet het aan om te zenden.',
-    unauthorized: 'RowApp mag Bluetooth niet gebruiken. Sta het toe in Instellingen.',
+    unauthorized: 'OpenRowApp mag Bluetooth niet gebruiken. Sta het toe in Instellingen.',
     unsupported: 'Dit apparaat kan niet als Bluetooth-hartslagsensor werken.',
     denied: 'Bluetooth-toestemming is geweigerd.',
     openSettings: 'Instellingen openen',
@@ -135,15 +135,15 @@ const nl: Messages = {
   bpm: 'spm',
   watch: {
     notPaired: 'Er is geen Apple Watch met deze iPhone gekoppeld.',
-    install: 'Installeer RowApp op het horloge: Watch-app → Mijn horloge → Beschikbare apps. Tik daarna opnieuw op Verbinden.',
+    install: 'Installeer OpenRowApp op het horloge: Watch-app → Mijn horloge → Beschikbare apps. Tik daarna opnieuw op Verbinden.',
   },
 };
 
 const pl: Messages = {
-  title: 'RowApp Tętno',
+  title: 'OpenRowApp Tętno',
   bluetooth: {
     off: 'Bluetooth jest wyłączony. Włącz go, aby nadawać.',
-    unauthorized: 'RowApp nie może używać Bluetooth. Zezwól w Ustawieniach.',
+    unauthorized: 'OpenRowApp nie może używać Bluetooth. Zezwól w Ustawieniach.',
     unsupported: 'To urządzenie nie może działać jako czujnik tętna Bluetooth.',
     denied: 'Odmówiono uprawnienia Bluetooth.',
     openSettings: 'Otwórz Ustawienia',
@@ -153,15 +153,15 @@ const pl: Messages = {
   bpm: 'ud./min',
   watch: {
     notPaired: 'Z tym iPhone’em nie jest sparowany żaden Apple Watch.',
-    install: 'Zainstaluj RowApp na zegarku: aplikacja Watch → Mój zegarek → Dostępne aplikacje. Potem dotknij ponownie Połącz.',
+    install: 'Zainstaluj OpenRowApp na zegarku: aplikacja Watch → Mój zegarek → Dostępne aplikacje. Potem dotknij ponownie Połącz.',
   },
 };
 
 const zhHans: Messages = {
-  title: 'RowApp 心率',
+  title: 'OpenRowApp 心率',
   bluetooth: {
     off: '蓝牙已关闭。请打开蓝牙以开始广播。',
-    unauthorized: 'RowApp 无法使用蓝牙。请在设置中允许。',
+    unauthorized: 'OpenRowApp 无法使用蓝牙。请在设置中允许。',
     unsupported: '此设备无法作为蓝牙心率传感器。',
     denied: '蓝牙权限被拒绝。',
     openSettings: '打开设置',
@@ -171,15 +171,15 @@ const zhHans: Messages = {
   bpm: '次/分',
   watch: {
     notPaired: '此 iPhone 未配对 Apple Watch。',
-    install: '请在手表上安装 RowApp：Watch App → 我的手表 → 可用的 App。然后再次轻点“连接”。',
+    install: '请在手表上安装 OpenRowApp：Watch App → 我的手表 → 可用的 App。然后再次轻点“连接”。',
   },
 };
 
 const ja: Messages = {
-  title: 'RowApp 心拍数',
+  title: 'OpenRowApp 心拍数',
   bluetooth: {
     off: 'Bluetooth がオフです。送信するにはオンにしてください。',
-    unauthorized: 'RowApp は Bluetooth を使用できません。設定で許可してください。',
+    unauthorized: 'OpenRowApp は Bluetooth を使用できません。設定で許可してください。',
     unsupported: 'このデバイスは Bluetooth 心拍センサーとして動作できません。',
     denied: 'Bluetooth の許可が拒否されました。',
     openSettings: '設定を開く',
@@ -189,7 +189,7 @@ const ja: Messages = {
   bpm: 'bpm',
   watch: {
     notPaired: 'この iPhone にペアリングされた Apple Watch はありません。',
-    install: 'ウォッチに RowApp をインストールしてください：Watch アプリ → マイウォッチ → 利用可能な App。その後もう一度「接続」をタップしてください。',
+    install: 'ウォッチに OpenRowApp をインストールしてください：Watch アプリ → マイウォッチ → 利用可能な App。その後もう一度「接続」をタップしてください。',
   },
 };
 

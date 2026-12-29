@@ -44,7 +44,7 @@ struct WatchMessage: Codable {
   var data: Data? { try? JSONEncoder().encode(self) }
 }
 
-/// Heart rate from the watch sensor, sent to the iPhone, which forwards it to the RowApp browser as a Bluetooth
+/// Heart rate from the watch sensor, sent to the iPhone, which forwards it to the OpenRowApp browser as a Bluetooth
 /// heart-rate strap.
 ///
 /// One HKWorkoutSession runs from Connect to Stop (watch apps only get a continuous heart rate during one). It is never
@@ -271,10 +271,10 @@ final class WorkoutManager: NSObject, ObservableObject {
   }
 
   /// Apple Health has no type for rowing power (only for cycling and running), so the average is a detail of the workout.
-  static let wattsKey = "RowApp average power"
+  static let wattsKey = "OpenRowApp average power"
   /// Watts and stroke rate over time have no type either. As JSON text: [[seconds, metres, watts, strokes per minute], …].
   /// The Dorfdüsen app reads it to pass the workout on to Strava, so keep the key and the format.
-  static let strokesKey = "RowApp strokes"
+  static let strokesKey = "OpenRowApp strokes"
 
   static func course(_ strokes: [[Double]]?) -> String? {
     guard let strokes, !strokes.isEmpty else { return nil }

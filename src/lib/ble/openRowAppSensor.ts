@@ -1,4 +1,4 @@
-/** RowApp Sensor (firmware/rowapp-sensor): the ESP32 only sends the time between sensor impulses; the rowing
+/** OpenRowApp Sensor (firmware/openrowapp-sensor): the ESP32 only sends the time between sensor impulses; the rowing
  *  physics runs here (rower/engine.ts). Strokes, watts and distance go into the device state like the ESP Rowing
  *  Monitor's data; the force curve of the drive is passed on after every impulse, so it can be drawn live. */
 import { parseImpulses, RowerEngine, WP1000, type RowerProfile } from '../rower/engine';
@@ -37,7 +37,7 @@ export const sensor = {
     }, prev ? { distance: prev.totalDistance, strokes: prev.strokeCount } : undefined);
     dataIn({ strokes: this.engine.strokeCount % 65536, distance: this.engine.totalDistance });
   },
-  /** connected to a RowApp Sensor? (calibration is only possible then) */
+  /** connected to an OpenRowApp Sensor? (calibration is only possible then) */
   get active() { return !!this.engine; },
   /** One notification: feed the impulses, then report the distance once. */
   packet(dv: DataView) {

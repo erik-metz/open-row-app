@@ -1,6 +1,6 @@
 /** Simplified force display of the new training view (Plan 5): green target area (the ideal stroke as the sensor
  *  sees it, `targetAt`), the last stroke as one line and
- *  three fields legs | back | arms below it. With the RowApp Sensor the line grows during the drive. Only draws. */
+ *  three fields legs | back | arms below it. With the OpenRowApp Sensor the line grows during the drive. Only draws. */
 import { smooth, targetAt } from '../analysis/curve';
 import type { CanvasView } from './canvas';
 import { REGIONS as SPANS } from './forceChart';

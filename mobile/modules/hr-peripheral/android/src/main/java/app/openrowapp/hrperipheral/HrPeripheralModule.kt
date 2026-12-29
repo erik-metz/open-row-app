@@ -26,7 +26,7 @@ private val HR_SERVICE = uuid16("180d")
 private val HR_MEASUREMENT = uuid16("2a37")
 private val BODY_SENSOR_LOCATION = uuid16("2a38")
 private val CCCD = uuid16("2902")
-/** RowApp companion service: the browser writes JSON commands ({"cmd":"start"} / {"cmd":"end"}).
+/** OpenRowApp companion service: the browser writes JSON commands ({"cmd":"start"} / {"cmd":"end"}).
  *  Keep in sync with COMPANION_UUID in src/lib/ble/heartRate.ts (web app). */
 private val COMPANION_SERVICE = UUID.fromString("fbd74837-db3d-4d39-baae-b76bc721e8da")
 private val COMPANION_CONTROL = UUID.fromString("be670192-7469-4d4f-bd20-9e54c4106bde")

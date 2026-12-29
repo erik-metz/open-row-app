@@ -18,9 +18,9 @@ ESP32, for iPad/iPhone without Web Bluetooth) is a possible later stage, not par
 ## Data flow
 
 ```
-Apple Watch ──(workout mirroring, watchOS 10+)──► iPhone app ──BLE peripheral──► Browser (RowApp)
+Apple Watch ──(workout mirroring, watchOS 10+)──► iPhone app ──BLE peripheral──► Browser (OpenRowApp)
   HKWorkoutSession                                  │  0x180D heart rate  ──────►  (as today)
-  HKLiveWorkoutBuilder                              │  RowApp service     ◄──────  distance, power, kcal, strokes (1 Hz)
+  HKLiveWorkoutBuilder                              │  OpenRowApp service     ◄──────  distance, power, kcal, strokes (1 Hz)
      ▲                                              │                     ◄──────  "workout finished" + summary
      └────── forwards the rower values ─────────────┘
   saves ONE rowing workout to Apple Health at the end
@@ -39,7 +39,7 @@ Apple Watch ──(workout mirroring, watchOS 10+)──► iPhone app ──BLE
   Then the heart rate comes from the chest strap in the browser and is sent along with the rower values;
   the iPhone saves the workout.
 
-### RowApp BLE service on the phone (draft)
+### OpenRowApp BLE service on the phone (draft)
 
 | Characteristic | Direction | Content |
 |---|---|---|
@@ -60,7 +60,7 @@ it is present – a normal chest strap keeps working unchanged.
 | Speed | `rowingSpeed` (iOS 18 / watchOS 11) | m/s, from the split |
 | Heart rate | `heartRate` | collected by the watch itself |
 | Active energy | `activeEnergyBurned` | ours, computed from watts (decision below); the watch estimate is not used |
-| **Power** | **no rowing type** | only `runningPower` and `cyclingPower` exist. The average is saved as workout metadata (`RowApp average power`), which the Fitness app does not display |
+| **Power** | **no rowing type** | only `runningPower` and `cyclingPower` exist. The average is saved as workout metadata (`OpenRowApp average power`), which the Fitness app does not display |
 | Stroke rate / count | no type | metadata only |
 
 Health Connect (Android) is better here: `ExerciseSessionRecord` with `EXERCISE_TYPE_ROWING_MACHINE`,
@@ -93,13 +93,13 @@ Health Connect (Android) is better here: `ExerciseSessionRecord` with `EXERCISE_
 ## Stages
 
 1. **11.1 Spike (iPhone only):** Expo app + BLE peripheral module that sends a fake heart rate as 0x180D.
-   Check: RowApp in Chrome (Mac, Android, Windows) connects with the existing "connect heart rate" button,
+   Check: OpenRowApp in Chrome (Mac, Android, Windows) connects with the existing "connect heart rate" button,
    reconnect works, behavior with the app in the background.
 2. **11.2 Watch heart rate:** Connect in the phone app starts a heart-rate-only session on the watch (an
    HKWorkoutSession), sent to the iPhone over two channels, real heart rate over 0x180D. The session runs until Stop; the
    browser's first strokes and its end only mark the part that is saved as the indoor rowing workout (since build 14, see
    `mobile/AGENTS.md`). This is the HeartCast replacement.
-3. **11.3 Workout to Apple Health:** RowApp BLE service (`live`, `control`, `status`); web app sends the values
+3. **11.3 Workout to Apple Health:** OpenRowApp BLE service (`live`, `control`, `status`); web app sends the values
    when the phone offers the service; the watch adds distance/speed/kcal and saves one workout. Test the
    power question. Show "saved to Apple Health" in the results.
 4. **11.4 iPhone without watch:** iPhone workout session (iOS 26+) with the chest-strap heart rate from the browser.

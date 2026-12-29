@@ -1,8 +1,8 @@
 # Plan 6 – Live force curve instead of after the stroke
 
-**Status:** Done (2026-12-17) with RowApp's own firmware instead of a patch: `firmware/rowapp-sensor` sends every
+**Status:** Done (2026-12-17) with OpenRowApp's own firmware instead of a patch: `firmware/openrowapp-sensor` sends every
 impulse interval within 20 ms, `src/lib/rower/engine.ts` does the physics in the browser (same 6-impulse regression,
-so the force target stays valid), `ble/rowappSensor.ts` connects it and `ForceLive` draws the growing curve. ESP Rowing
+so the force target stays valid), `ble/openRowAppSensor.ts` connects it and `ForceLive` draws the growing curve. ESP Rowing
 Monitor still works (curve after the stroke). Patching ESP Rowing Monitor was dropped: it has no licence for
 redistribution, and the app needs nothing but the impulses.
 
@@ -19,7 +19,7 @@ redistribution, and the app needs nothing but the impulses.
   stroke seen through the sensor; compared with the textbook curve, good strokes scored only 45–67 (workout of
   2026-12-17: median 47, best 67; with the sensor target: median 78, best 93). The live curve of step 2 must use
   the same regression, so the target stays valid.
-- RowApp Sensor (2026-12-19): its curves come from `rower/engine.ts`, where the drive starts only once the handle
+- OpenRowApp Sensor (2026-12-19): its curves come from `rower/engine.ts`, where the drive starts only once the handle
   pulls harder than the water brakes, so even a perfect stroke starts at about 40 % of its peak. The lens target above
   (starting near zero) scored the step test's strokes at a median of 19 and a perfect stroke at about 30. With the
   sensor, the target is the ideal handle force rowed through a simulated flywheel and the engine itself

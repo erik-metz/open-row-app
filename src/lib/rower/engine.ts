@@ -1,5 +1,5 @@
-/** Rowing physics in the browser, for the RowApp Sensor firmware (firmware/rowapp-sensor), which only sends the
- *  time between two sensor impulses. Same model as ESP Rowing Monitor, written for RowApp:
+/** Rowing physics in the browser, for the OpenRowApp Sensor firmware (firmware/openrowapp-sensor), which only sends the
+ *  time between two sensor impulses. Same model as ESP Rowing Monitor, written for OpenRowApp:
  *  - angular velocity ω per impulse, acceleration α from a regression over the last `window` impulses
  *  - drive while the flywheel accelerates (the impulse intervals shrink), recovery while it slows down;
  *    minimum durations keep single noisy impulses from ending a phase
@@ -161,7 +161,7 @@ export class RowerEngine {
   }
 }
 
-/** Parse one notification of the RowApp Sensor: index of the first impulse, then the intervals (µs). */
+/** Parse one notification of the OpenRowApp Sensor: index of the first impulse, then the intervals (µs). */
 export function parseImpulses(dv: DataView): { index: number; deltas: number[] } {
   const index = dv.getUint32(0, true), deltas: number[] = [];
   for (let o = 4; o + 4 <= dv.byteLength; o += 4) deltas.push(dv.getUint32(o, true));

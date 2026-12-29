@@ -7,7 +7,7 @@ import { companionCommand, currentHr, hrHooks, hrSim } from './ble/heartRate';
 import { maxHrFrom } from './training/heartRate';
 import { sim } from './ble/sim';
 import { forces, forcesIn, forcesLive } from './analysis/forces';
-import { sensorHooks } from './ble/rowappSensor';
+import { sensorHooks } from './ble/openRowAppSensor';
 import { calibratedProfile } from './rower/calibration';
 import { metro } from './audio/metronome';
 import { voice } from './audio/voice';

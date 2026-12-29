@@ -6,7 +6,7 @@ declare class HrPeripheralModule extends NativeModule<HrPeripheralModuleEvents> 
   getState(): PeripheralState;
   /** Add the heart-rate service and advertise under `name`. Asks for Bluetooth permission on first use (iOS). */
   start(name: string): void;
-  /** Stop broadcasting. Never ends a watch workout: only the RowApp browser starts and ends workouts. */
+  /** Stop broadcasting. Never ends a watch workout: only the OpenRowApp browser starts and ends workouts. */
   stop(): void;
   /** Send one Heart Rate Measurement to all subscribers. RR intervals in ms are optional. */
   /** Ignored while a watch workout is mirrored: then the watch heart rate is sent natively. */

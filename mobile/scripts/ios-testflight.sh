@@ -12,9 +12,9 @@ AUTH="-allowProvisioningUpdates -authenticationKeyPath $KEY -authenticationKeyID
 
 CI=1 npx expo prebuild --platform ios --clean
 # shellcheck disable=SC2086
-xcodebuild -workspace ios/RowApp.xcworkspace -scheme RowApp -configuration Release \
-  -destination 'generic/platform=iOS' -archivePath ios/build/RowApp.xcarchive archive \
+xcodebuild -workspace ios/OpenRowApp.xcworkspace -scheme OpenRowApp -configuration Release \
+  -destination 'generic/platform=iOS' -archivePath ios/build/OpenRowApp.xcarchive archive \
   CODE_SIGN_STYLE=Automatic $AUTH | tail -n 3
 # shellcheck disable=SC2086
-xcodebuild -exportArchive -archivePath ios/build/RowApp.xcarchive \
+xcodebuild -exportArchive -archivePath ios/build/OpenRowApp.xcarchive \
   -exportOptionsPlist scripts/ExportOptions.plist -exportPath ios/build/export $AUTH | tail -n 3

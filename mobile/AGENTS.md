@@ -23,10 +23,10 @@ npx expo install --fix      # fix incompatible package versions
 
 Run lint and typecheck before declaring any task done.
 
-## RowApp companion app
+## OpenRowApp companion app
 
 See [../docs/plans/11-mobile-app.md](../docs/plans/11-mobile-app.md). The phone broadcasts the Apple Watch heart
-rate as a standard Bluetooth heart-rate strap (GATT 0x180D) so the RowApp web app can connect to it. **Only the RowApp browser starts and ends workouts.** The phone app
+rate as a standard Bluetooth heart-rate strap (GATT 0x180D) so the OpenRowApp web app can connect to it. **Only the OpenRowApp browser starts and ends workouts.** The phone app
 is one screen: Connect (start broadcasting + HealthKit access + open the watch app, which starts its session), then the
 heart rate and Stop, and Connect again once the workout is over. Neither button starts, ends or saves a workout.
 
@@ -64,7 +64,7 @@ buttons. The app does not keep the screen on.
   the second safeguard, the WatchConnectivity messages the third. Never keep the screen on instead.
 - `src/i18n.ts`: UI strings in the same 10 languages as the web app; `locales/*.json`: iOS permission texts.
 - `scripts/icon.swift`: draws the app icons (`swift scripts/icon.swift assets`).
-- Browser link: besides 0x180D the phone offers the RowApp companion service (`COMPANION_UUID` in
+- Browser link: besides 0x180D the phone offers the OpenRowApp companion service (`COMPANION_UUID` in
   `src/lib/ble/heartRate.ts` of the web app). The web app writes `{"cmd":"start"}` on the first strokes and
   `{"cmd":"end"}` when the workout finishes or is ended (also on closing the tab). An undelivered "end" is resent with
   the next ping or after the reconnect. With `"test":true` (the web app's test mode) the watch shows the workout but
@@ -74,7 +74,7 @@ buttons. The app does not keep the screen on.
   that as the total of an old-style `HKWorkout` (`saveOld`). The iPhone must not add the distance afterwards: Fitness does
   not show it. There is no rowing power in Apple Health, so the watts are only metadata. Pings also carry the watts and
   stroke rate of the last stroke (`"p"`, `"r"`); the iPhone averages them every 10 s (`CompanionState.strokes`) and the
-  watch saves the course as workout metadata `RowApp strokes`, JSON `[[seconds, metres, watts, strokes per minute], …]`.
+  watch saves the course as workout metadata `OpenRowApp strokes`, JSON `[[seconds, metres, watts, strokes per minute], …]`.
   The Dorfdüsen app reads that to pass the workout on to Strava (Strava's own Apple Health import only takes workouts of
   Apple's Workout app), so keep the key and the format. The `status` characteristic
   returns the state of phone and watch as JSON (`WatchLink.status`, iOS only).

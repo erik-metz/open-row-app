@@ -34,7 +34,7 @@ final class HeartRateActivity {
       activity = try Activity.request(attributes: HeartRateAttributes(), content: content(0))
     } catch {
       // The heart rate still works through the Bluetooth wake-ups; nothing the user could act on.
-      NSLog("RowApp: Live Activity not started: %@", error.localizedDescription)
+      NSLog("OpenRowApp: Live Activity not started: %@", error.localizedDescription)
     }
   }
 

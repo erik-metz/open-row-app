@@ -6,7 +6,7 @@ import { conn } from "@/lib/ble/conn";
 import { dev, deviceHooks } from "@/lib/ble/device";
 import { bleConnect } from "@/lib/ble/esp";
 import { companionCommand, companionStatus, hr, hrConn, hrConnect, hrHooks, isCompanion } from "@/lib/ble/heartRate";
-import { sensorHooks } from "@/lib/ble/rowappSensor";
+import { sensorHooks } from "@/lib/ble/openRowAppSensor";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { SelfTest, STEP_STROKES, strokeSummary, type StepResult, type StrokeStep } from "@/lib/selfTest";
 import { appState, awake, forces, metro, voice } from "@/lib/session";

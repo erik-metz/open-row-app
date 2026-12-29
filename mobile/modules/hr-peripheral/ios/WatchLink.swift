@@ -196,7 +196,7 @@ final class WatchLink: NSObject, HKWorkoutSessionDelegate, WCSessionDelegate {
 
   // MARK: Connect / Stop
 
-  /// Connect: HealthKit access, then the heart rate on the watch (opens the RowApp watch app).
+  /// Connect: HealthKit access, then the heart rate on the watch (opens the OpenRowApp watch app).
   func connect() async throws {
     install()
     try await requestAuthorization()
@@ -265,7 +265,7 @@ final class WatchLink: NSObject, HKWorkoutSessionDelegate, WCSessionDelegate {
 
   // MARK: Browser
 
-  /// Commands the RowApp browser writes to the companion service.
+  /// Commands the OpenRowApp browser writes to the companion service.
   private func handle(_ c: BrowserCommand) {
     let now = Date().timeIntervalSince1970, test = c.test
     switch c.cmd {
@@ -425,7 +425,7 @@ final class WatchLink: NSObject, HKWorkoutSessionDelegate, WCSessionDelegate {
   }
 
   func workoutSession(_ workoutSession: HKWorkoutSession, didFailWithError error: Error) {
-    NSLog("RowApp: mirrored session: %@", error.localizedDescription)
+    NSLog("OpenRowApp: mirrored session: %@", error.localizedDescription)
   }
 
   func workoutSession(_ workoutSession: HKWorkoutSession, didReceiveDataFromRemoteWorkoutSession data: [Data]) {

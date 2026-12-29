@@ -28,7 +28,7 @@
 - OAuth with scope `activity:write` (+ `read`); tokens encrypted in Neon, renewed via the refresh token.
 - After the workout (button or automatic): the server creates a **TCX file** with a time series
   (distance, watts, stroke rate as "cadence", heart rate if available) and uploads it via `POST /uploads`;
-  then `sport_type = Rowing`, title e.g. "RowApp · 30 min moderate · 4.1 km",
+  then `sport_type = Rowing`, title e.g. "OpenRowApp · 30 min moderate · 4.1 km",
   description with technique score and sprint results.
 - Important: new Strava apps can at first **only be used by their owner** (1 athlete).
   For more users you have to apply to Strava for an extension. That is enough for personal use.

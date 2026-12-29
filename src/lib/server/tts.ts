@@ -140,7 +140,7 @@ async function synthAzure(id: string, pct: number, text: string): Promise<Uint8A
       "Ocp-Apim-Subscription-Key": process.env.AZURE_SPEECH_KEY!,
       "Content-Type": "application/ssml+xml",
       "X-Microsoft-OutputFormat": "audio-24khz-48kbitrate-mono-mp3",
-      "User-Agent": "rowapp",
+      "User-Agent": "openrowapp",
     },
     body: ssml(id, pct, text),
     signal: AbortSignal.timeout(8000),

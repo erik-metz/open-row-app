@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "RowApp",
+    "name": "OpenRowApp",
     "slug": "rowapp",
     "version": "0.1.0",
     "orientation": "portrait",
@@ -14,15 +14,15 @@
       "supportsTablet": true,
       "appleTeamId": "GS338K2H7M",
       "infoPlist": {
-        "NSBluetoothAlwaysUsageDescription": "RowApp uses Bluetooth to send your heart rate to the RowApp training game in your browser.",
+        "NSBluetoothAlwaysUsageDescription": "OpenRowApp uses Bluetooth to send your heart rate to the OpenRowApp training game in your browser.",
         "UIBackgroundModes": [
           "bluetooth-peripheral"
         ],
         "ITSAppUsesNonExemptEncryption": false,
         "NSSupportsLiveActivities": true,
         "CFBundleAllowMixedLocalizations": true,
-        "NSHealthShareUsageDescription": "RowApp reads your heart rate from the Apple Watch during the rowing workout and sends it to the RowApp training game.",
-        "NSHealthUpdateUsageDescription": "RowApp saves your rowing workout to Apple Health."
+        "NSHealthShareUsageDescription": "OpenRowApp reads your heart rate from the Apple Watch during the rowing workout and sends it to the OpenRowApp training game.",
+        "NSHealthUpdateUsageDescription": "OpenRowApp saves your rowing workout to Apple Health."
       },
       "entitlements": {
         "com.apple.developer.healthkit": true
@@ -75,11 +75,11 @@
               "appExtensions": [
                 {
                   "bundleIdentifier": "app.openrowapp.widget",
-                  "targetName": "RowAppWidget"
+                  "targetName": "OpenRowAppWidget"
                 },
                 {
                   "bundleIdentifier": "app.openrowapp.watchkitapp",
-                  "targetName": "RowAppWatch",
+                  "targetName": "OpenRowAppWatch",
                   "entitlements": {
                     "com.apple.developer.healthkit": true
                   }

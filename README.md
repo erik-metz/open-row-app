@@ -1,4 +1,4 @@
-# RowApp
+# OpenRowApp
 
 Rowing training as a game for a smart water rower (Christopeit WP1000 + ESP32-S3 + Hall sensor
 running the [ESP Rowing Monitor](https://github.com/Abasz/ESPRowingMonitor) firmware).

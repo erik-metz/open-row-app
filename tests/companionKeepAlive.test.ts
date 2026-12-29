@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-/** Fake strap; with `companion` it also has the control characteristic of the RowApp companion app. */
+/** Fake strap; with `companion` it also has the control characteristic of the OpenRowApp companion app. */
 function fakeStrap(companion: boolean, status?: object) {
   const log: string[] = [], sent: Record<string, unknown>[] = [];
   const pending: { resolve: () => void; reject: (e: Error) => void }[] = [];

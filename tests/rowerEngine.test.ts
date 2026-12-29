@@ -68,7 +68,7 @@ describe("rower engine on the recording of 100 strokes (WP1000)", () => {
   });
 });
 
-describe("RowApp Sensor packets", () => {
+describe("OpenRowApp Sensor packets", () => {
   it("parses the index and the intervals", () => {
     const b = new DataView(new ArrayBuffer(12));
     b.setUint32(0, 42, true); b.setUint32(4, 81000, true); b.setUint32(8, 79500, true);
@@ -76,9 +76,9 @@ describe("RowApp Sensor packets", () => {
   });
 });
 
-describe("RowApp Sensor in the app", () => {
+describe("OpenRowApp Sensor in the app", () => {
   it("turns packets into strokes, distance and force curves; lost packets restart the detection", async () => {
-    const { sensor, sensorHooks } = await import("@/lib/ble/rowappSensor");
+    const { sensor, sensorHooks } = await import("@/lib/ble/openRowAppSensor");
     const { dev } = await import("@/lib/ble/device");
     const curves: number[][] = [];
     let live = 0;

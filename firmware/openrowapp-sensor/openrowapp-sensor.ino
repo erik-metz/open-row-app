@@ -1,4 +1,4 @@
-/* RowApp Sensor: minimal firmware for the ESP32-S3 on the rowing machine.
+/* OpenRowApp Sensor: minimal firmware for the ESP32-S3 on the rowing machine.
  *
  * It only measures. Every Hall-sensor impulse is timestamped in an interrupt; the time since the previous impulse
  * (µs) is sent over Bluetooth within ~20 ms. Everything else (stroke detection, drag factor, watts, distance,
@@ -13,10 +13,10 @@
  *
  * Board: ESP32-S3 with a USB-UART bridge, A3144 Hall sensor on GPIO 1 (open collector, internal pull-up), RGB LED on GPIO 48.
  * USB serial (115200): one diagnostics line per second (impulses, raw edges, pin level, connection).
- * Build and flash:  arduino-cli compile -u --fqbn esp32:esp32:esp32s3 -p <port> firmware/rowapp-sensor
+ * Build and flash:  arduino-cli compile -u --fqbn esp32:esp32:esp32s3 -p <port> firmware/openrowapp-sensor
  *   (the USB port is a UART bridge, so the serial output goes to UART0: no CDCOnBoot)
  *
- * Written for RowApp (no code from ESP Rowing Monitor). */
+ * Written for OpenRowApp (no code from ESP Rowing Monitor). */
 #include <BLEDevice.h>
 #include <BLEServer.h>
 #include <BLE2902.h>
@@ -73,7 +73,7 @@ void setup() {
   attachInterrupt(digitalPinToInterrupt(SENSOR_PIN), onImpulse, FALLING);
   led(0, 0, 8);
 
-  BLEDevice::init("RowApp Sensor");
+  BLEDevice::init("OpenRowApp Sensor");
   BLEServer *server = BLEDevice::createServer();
   server->setCallbacks(new ServerCallbacks());
   BLEService *service = server->createService(SERVICE_UUID);

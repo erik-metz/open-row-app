@@ -5,7 +5,7 @@ func hex(_ h: UInt32, _ a: CGFloat = 1) -> CGColor {
   CGColor(red: CGFloat((h >> 16) & 0xFF) / 255, green: CGFloat((h >> 8) & 0xFF) / 255, blue: CGFloat(h & 0xFF) / 255, alpha: a)
 }
 
-/// Draws the RowApp heart: a heart with a heartbeat line, scaled into `rect`.
+/// Draws the OpenRowApp heart: a heart with a heartbeat line, scaled into `rect`.
 func drawMark(_ ctx: CGContext, _ rect: CGRect, heart: CGColor, line: CGColor) {
   let s = rect.width
   let x0 = rect.minX, y0 = rect.minY

@@ -1,8 +1,8 @@
 {
   "ios": {
-    "NSBluetoothAlwaysUsageDescription": "RowApp usa il Bluetooth per inviare il tuo battito all’allenamento RowApp nel browser.",
-    "CFBundleDisplayName": "RowApp",
-    "NSHealthShareUsageDescription": "RowApp legge il tuo battito durante l’allenamento di voga e lo invia all’allenamento RowApp.",
-    "NSHealthUpdateUsageDescription": "RowApp salva il tuo allenamento di voga in Apple Salute."
+    "NSBluetoothAlwaysUsageDescription": "OpenRowApp usa il Bluetooth per inviare il tuo battito all’allenamento OpenRowApp nel browser.",
+    "CFBundleDisplayName": "OpenRowApp",
+    "NSHealthShareUsageDescription": "OpenRowApp legge il tuo battito durante l’allenamento di voga e lo invia all’allenamento OpenRowApp.",
+    "NSHealthUpdateUsageDescription": "OpenRowApp salva il tuo allenamento di voga in Apple Salute."
   }
 }

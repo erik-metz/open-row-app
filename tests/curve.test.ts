@@ -66,7 +66,7 @@ describe("Force-curve analysis – findings", () => {
   });
 });
 
-describe("Force-curve analysis – RowApp Sensor (curves from rower/engine.ts)", () => {
+describe("Force-curve analysis – OpenRowApp Sensor (curves from rower/engine.ts)", () => {
   it("the ideal stroke rowed through the simulated flywheel and the engine scores full marks", () => {
     const c = engineSeen(idealAt);
     expect(c.length).toBeGreaterThan(10);

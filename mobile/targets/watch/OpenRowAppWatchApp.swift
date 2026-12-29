@@ -10,7 +10,7 @@ final class AppDelegate: NSObject, WKApplicationDelegate {
 }
 
 @main
-struct RowAppWatchApp: App {
+struct OpenRowAppWatchApp: App {
   @WKApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
   @StateObject private var workout = WorkoutManager.shared
 
@@ -23,7 +23,7 @@ struct RowAppWatchApp: App {
   }
 }
 
-/// Heart rate (and the time during a workout) only: Connect in the phone app starts the heart rate, the RowApp browser
+/// Heart rate (and the time during a workout) only: Connect in the phone app starts the heart rate, the OpenRowApp browser
 /// starts and ends the workout (via the iPhone), never the watch.
 struct ContentView: View {
   @EnvironmentObject var workout: WorkoutManager

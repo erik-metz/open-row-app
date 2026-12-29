@@ -8,7 +8,7 @@ import { colors } from './src/theme';
 import { checkForUpdate } from './src/updates';
 
 /** Name the browser shows in its device picker (iOS; Android shows the phone's Bluetooth name). */
-const BLE_NAME = 'RowApp HR';
+const BLE_NAME = 'OpenRowApp HR';
 
 /** Android 12+ needs runtime permissions to advertise and accept connections. */
 async function ensurePermissions(): Promise<boolean> {
@@ -21,7 +21,7 @@ async function ensurePermissions(): Promise<boolean> {
 }
 
 /** One screen: Connect, then the heart rate and Stop. Connect starts the broadcast and a heart-rate-only session on the
- *  watch (never saved); Stop ends both. The RowApp browser starts and ends the workout (first strokes / end of the
+ *  watch (never saved); Stop ends both. The OpenRowApp browser starts and ends the workout (first strokes / end of the
  *  workout), never this app. */
 export default function App() {
   const m = useMemo(messages, []);
@@ -61,7 +61,7 @@ export default function App() {
   }, []);
 
   /** Broadcast as a heart-rate strap; on iOS also HealthKit access, a check that the watch is ready, and the
-   *  heart-rate-only session on the watch (opens the RowApp watch app). */
+   *  heart-rate-only session on the watch (opens the OpenRowApp watch app). */
   async function connect() {
     setError(null);
     setBusy(true);

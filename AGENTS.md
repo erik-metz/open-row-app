@@ -16,7 +16,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 <!-- END:nextjs-agent-upgrade -->
 
-## Project: RowApp
+## Project: OpenRowApp
 
 Rowing training game for a smart water rower (Christopeit WP1000 + ESP32-S3 running ESP Rowing Monitor 7.2.0).
 The repo is public and the app is non-commercial.

@@ -3,7 +3,7 @@
 Split ring that carries the magnets for the Hall sensor on the flywheel shaft. Two identical halves clamp around
 the shaft, so the shaft can stay in the machine. This is the ring printed for the Christopeit WP1000.
 
-For other shafts and magnets use the generator on the RowApp page **/build**: it builds the same design in the
+For other shafts and magnets use the generator on the OpenRowApp page **/build**: it builds the same design in the
 browser (`src/lib/hardware/magnetRing.ts`) and downloads an STL. Its defaults reproduce this ring.
 
 | File | Contents |
