@@ -9,13 +9,14 @@ export const segLabel = (s: Pick<Segment, 'name' | 'part' | 'parts' | 'n' | 'spm
 
 /** e.g. "30 min · Moderate", "2,000 m · Hard", "Fitness test". */
 export const planLabel = (mode: Mode, amount: number, int: Intensity, m: Messages, fmt: Fmt) =>
-  mode === 'test' ? m.planLabel.test : `${mode === 'time' ? m.planLabel.minutes(amount) : fmt.dist(amount)} · ${m.intensity[int].name}`;
+  mode === 'test' ? m.planLabel.test : mode === 'race' ? m.race.label(fmt.dist(amount)) : `${mode === 'time' ? m.planLabel.minutes(amount) : fmt.dist(amount)} · ${m.intensity[int].name}`;
 
 /** Label of a stored workout in the active language, derived from its key (`time|30|mod`, `test`);
  *  falls back to the label saved with it (older entries, unknown keys). */
 export function runLabel(run: { key: string; label: string }, m: Messages, fmt: Fmt): string {
   if (run.key === 'test') return planLabel('test', 0, 'mod', m, fmt);
   const [mode, amount, int, ...flags] = run.key.split('|');
+  if (mode === 'race' && Number(amount) > 0) return planLabel('race', Number(amount), 'mod', m, fmt);
   if ((mode === 'time' || mode === 'dist') && Number(amount) > 0 && (int === 'easy' || int === 'mod' || int === 'hard')) {
     return planLabel(mode, Number(amount), int, m, fmt) + (flags.includes('tech') ? m.technique.ui.historySuffix : '');
   }

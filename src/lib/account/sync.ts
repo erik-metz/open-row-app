@@ -9,6 +9,7 @@ import { store } from '../store';
 import { i18n } from '../i18n';
 import { bestRun, history, localRunId, saveRun, setHistory, setTests, tests, type HistoryRun, type StoredTest } from '../training/history';
 import { migrateSettings, saveSettings, settings, settingsHooks, type Settings } from '../training/settings';
+import { capacity, evidence, NO_EVIDENCE, type Capacity, type Evidence } from '../training/race';
 import { applyProfileToSettings } from './profileSettings';
 import { IMPORT_BATCH } from './schemas';
 import { validRunPayload } from './historyStats';
@@ -26,9 +27,11 @@ export interface AccountState {
   upload: { done: number; total: number } | null;
   /** bumped when the settings were replaced by the profile's */
   settingsRev: number;
+  /** basis of the expected race times from the account; null while signed out or not loaded */
+  evidence: Evidence | null;
 }
 
-let state: AccountState = { user: undefined, profile: null, ready: false, upload: null, settingsRev: 0 };
+let state: AccountState = { user: undefined, profile: null, ready: false, upload: null, settingsRev: 0, evidence: null };
 const listeners = new Set<() => void>();
 export const account = {
   get: () => state,
@@ -97,6 +100,19 @@ export function bestFor(key: string): HistoryRun | null {
   return bestRun(key);
 }
 
+/** Maximum aerobic power to expect in a race. Signed in only the account's workouts count: several people may row in
+ *  the same browser. */
+export function raceCapacity(): Capacity {
+  const e = state.user ? state.evidence ?? NO_EVIDENCE : evidence(history(), tests());
+  return capacity(e, settings.ref, !!settings.refSet);
+}
+
+async function loadEvidence() {
+  const user = state.user?.id;
+  const r = await api<{ evidence: Evidence }>('/api/evidence');
+  if (r.ok && r.data && state.user?.id === user) account.set({ evidence: r.data.evidence });
+}
+
 async function loadBests() {
   const r = await api<{ bests: BestData[] }>('/api/bests');
   if (!r.ok || !r.data) return;
@@ -148,7 +164,7 @@ export function flushPending(): Promise<void> {
         const r = await api('/api/tests', { method: 'POST', json: t });
         if (r.ok || !keep(r.status)) dropPending('tests', [id]);
       }
-      await loadBests();
+      await Promise.all([loadBests(), loadEvidence()]);
     } finally { flushing = null; }
   })();
   return flushing;
@@ -196,7 +212,7 @@ export async function onSession(user: AccountUser | null) {
   if (state.user !== undefined && (user?.id ?? null) === (state.user?.id ?? null)) return;
   const seq = ++sessionSeq;
   bests.clear(); bestsLoaded = false;
-  account.set({ user, profile: null, ready: !user });
+  account.set({ user, profile: null, ready: !user, evidence: null });
   if (!user) return;
   const r = await api<{ profile: ProfileData | null }>('/api/profile');
   if (seq !== sessionSeq) return;
@@ -282,7 +298,8 @@ export async function deleteItems(kind: 'runs' | 'tests', ids: string[], del: (i
   if (kind === 'runs') setHistory(history().filter((r) => !gone.has(localRunId(r))));
   else setTests(tests().filter((t) => !gone.has(testClientId(t))));
   dropPending(kind, [...gone]);
-  if (state.user && kind === 'runs' && gone.size) await loadBests(); // the personal best (ghost boat) may have changed
+  // the personal best (ghost boat) and the expected race times may have changed
+  if (state.user && gone.size) await Promise.all([kind === 'runs' ? loadBests() : null, loadEvidence()]);
   return failed;
 }
 

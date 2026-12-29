@@ -8,7 +8,7 @@ import type { OpponentLines } from '../../training/opponent';
 import type { Messages } from './en';
 
 const segName: Record<SegName, string> = {
-  warm: 'Aquecimento', base: 'Ritmo constante', build: 'Progressivo', sprint: 'Sprint', work: 'Esforço', rest: 'Recuperação', cool: 'Desaquecimento', ramp: 'Rampa', step: 'Estágio',
+  warm: 'Aquecimento', base: 'Ritmo constante', build: 'Progressivo', sprint: 'Sprint', work: 'Esforço', rest: 'Recuperação', cool: 'Desaquecimento', ramp: 'Rampa', step: 'Estágio', race: 'Prova',
 };
 
 const issues: CoachTexts['issues'] = {
@@ -374,6 +374,7 @@ const pt: Messages = {
     modes: {
       time: { name: 'Tempo', text: 'Remar por um tempo fixo' },
       dist: { name: 'Distância', text: 'Remar uma distância fixa' },
+      race: { name: 'Competição', text: 'Uma distância de prova com tudo' },
       test: { name: 'Teste de desempenho', text: 'Medir sua potência máxima' },
     },
     custom: 'Outro valor',
@@ -417,6 +418,29 @@ const pt: Messages = {
   intensity,
   segName,
   planLabel: { test: 'Teste de desempenho', minutes: (n: number) => `${n} min` },
+  /** races (training/race.ts): announcements, start page, live display, expected times */
+  race: {
+    label: (dist: string) => `Competição · ${dist}`,
+    soon: 'A prova começa em 10 segundos.',
+    start: (spm: number, watt: number) => `A prova começou! Cadência ${spm}. ${watt} watts. Encontre seu ritmo e não saia rápido demais.`,
+    half: 'Metade da prova. Mantenha seu ritmo.',
+    last: (n: number) => `Os últimos ${n} metros! Dê tudo o que ainda tem!`,
+    done: 'Chegada! Que prova. Agora reme leve e recupere o fôlego.',
+    finish: (time: string) => `Chegada: ${time}`,
+    live: (time: string, km: string) => `Chegada em ${time} · ${km} /km`,
+    perKm: '/km',
+    hint: '10 minutos de aquecimento a 18–20 remadas/min e depois a distância sem pausa, na potência que você consegue manter até o fim. 2.000 m é a distância clássica do remo indoor. O barco do treinador faz o seu tempo previsto.',
+    expected: 'Tempo previsto',
+    pace: 'Ritmo',
+    time: 'Tempo de prova',
+    title: 'Tempos de prova previstos',
+    best: 'Melhor',
+    basedOn: (list: string) => `Calculado a partir de: ${list}. Quanto mais você rema, mais preciso fica; uma prova é o que mais conta.`,
+    basis: { test: 'último teste de desempenho', race: 'última prova', training: 'seu treino mais forte' },
+    faster: (t: string) => `${t} mais rápido que o previsto`,
+    slower: (t: string) => `${t} mais lento que o previsto`,
+    asExpected: 'exatamente como previsto',
+  },
   history: {
     title: 'Últimos treinos', date: 'Data', workout: 'Treino', time: 'Tempo', distance: 'Distância', avgW: 'W médio', technique: 'Técnica', points: 'Pontos',
     aborted: ' (interrompido)',

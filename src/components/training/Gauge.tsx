@@ -17,7 +17,7 @@ export default function Gauge({ kind, label, register }: { kind: "power" | "rate
     const view = canvas.current;
     const s = st.current;
     const tgt = kind === "power" ? f.tg.watt : f.tg.spm;
-    const bands = targetBands(f.info.seg.kind, f.tg.watt, f.tg.spm, f.tg.power);
+    const bands = targetBands(f.info.seg.kind, f.tg.watt, f.tg.spm, f.tg.power, f.info.seg);
     const band = kind === "power" ? bands.power : bands.rate;
     const hasTarget = kind === "rate" || f.tg.power;
     s.latch.update(f.stroke, f.t, () => {

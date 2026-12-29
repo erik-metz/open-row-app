@@ -8,7 +8,7 @@ import type { OpponentLines } from '../../training/opponent';
 import type { Messages } from './en';
 
 const segName: Record<SegName, string> = {
-  warm: 'Échauffement', base: 'Endurance', build: 'Accélération', sprint: 'Sprint', work: 'Effort', rest: 'Récupération', cool: 'Retour au calme', ramp: 'Montée en charge', step: 'Palier',
+  warm: 'Échauffement', base: 'Endurance', build: 'Accélération', sprint: 'Sprint', work: 'Effort', rest: 'Récupération', cool: 'Retour au calme', ramp: 'Montée en charge', step: 'Palier', race: 'Course',
 };
 
 const issues: CoachTexts['issues'] = {
@@ -374,6 +374,7 @@ const fr: Messages = {
     modes: {
       time: { name: 'Durée', text: 'Ramer un temps fixe' },
       dist: { name: 'Distance', text: 'Ramer une distance fixe' },
+      race: { name: 'Course', text: 'Une distance de course à fond' },
       test: { name: 'Test de forme', text: 'Mesurer ta puissance maximale' },
     },
     custom: 'Autre valeur',
@@ -417,6 +418,29 @@ const fr: Messages = {
   intensity,
   segName,
   planLabel: { test: 'Test de forme', minutes: (n: number) => `${n} min` },
+  /** races (training/race.ts): announcements, start page, live display, expected times */
+  race: {
+    label: (dist: string) => `Course · ${dist}`,
+    soon: 'La course commence dans 10 secondes.',
+    start: (spm: number, watt: number) => `La course est lancée ! Cadence ${spm}. ${watt} watts. Trouve ton rythme et ne pars pas trop vite.`,
+    half: 'Mi-course. Garde ton rythme.',
+    last: (n: number) => `Les ${n} derniers mètres ! Donne tout ce qu'il te reste !`,
+    done: 'Arrivée ! Quelle course. Maintenant, rame doucement et reprends ton souffle.',
+    finish: (time: string) => `Arrivée : ${time}`,
+    live: (time: string, km: string) => `Arrivée en ${time} · ${km} /km`,
+    perKm: '/km',
+    hint: '10 minutes d\'échauffement à 18–20 coups/min, puis la distance sans pause, à la puissance que tu peux tout juste tenir jusqu\'au bout. 2 000 m est la distance classique de l\'aviron indoor. Le bateau du coach réalise ton temps prévu.',
+    expected: 'Temps prévu',
+    pace: 'Allure',
+    time: 'Temps de course',
+    title: 'Temps de course prévus',
+    best: 'Record',
+    basedOn: (list: string) => `Calculé à partir de : ${list}. Plus tu rames, plus c'est précis ; une course compte le plus.`,
+    basis: { test: 'dernier test de forme', race: 'dernière course', training: 'ta séance la plus forte' },
+    faster: (t: string) => `${t} plus rapide que prévu`,
+    slower: (t: string) => `${t} plus lent que prévu`,
+    asExpected: 'exactement comme prévu',
+  },
   history: {
     title: 'Derniers entraînements', date: 'Date', workout: 'Entraînement', time: 'Durée', distance: 'Distance', avgW: 'W moy.', technique: 'Technique', points: 'Points',
     aborted: ' (interrompu)',

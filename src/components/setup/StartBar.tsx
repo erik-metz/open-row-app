@@ -9,6 +9,8 @@ import { useI18n } from "@/lib/i18n/useI18n";
 import { makePlan } from "@/lib/training/plan";
 import { planLabel } from "@/lib/training/labels";
 import { opponentLevel, settings } from "@/lib/training/settings";
+import { raceCapacity } from "@/lib/account/sync";
+import { useAccount } from "../account/useAccount";
 import { dev, game, sim } from "@/lib/session";
 
 export default function StartBar() {
@@ -16,8 +18,10 @@ export default function StartBar() {
   const S = m.start;
   // re-render on connection changes (dev.connected follows the rower and the simulation)
   useSyncExternalStore(conn.subscribe, conn.get, conn.get);
+  useAccount(); // the expected race power comes from the account
   const ready = dev.connected;
-  const plan = makePlan(settings.mode, settings.amount, settings.intensity, settings.ref);
+  const map = settings.mode === "race" ? raceCapacity().map : undefined;
+  const plan = makePlan(settings.mode, settings.amount, settings.intensity, settings.ref, map);
   const label = planLabel(settings.mode, settings.amount, settings.intensity, m, fmt);
   const summary = settings.mode === "test" ? label : `${label} · ${fmtTime(plan.total)}`;
 
@@ -30,7 +34,7 @@ export default function StartBar() {
         </div>
         {!ready && <button type="button" className="st-quick-sim" title={m.setup.simulate} onClick={() => { sim.start(); hrSim.start(); }}>{S.simulate}</button>}
         <button id="start-btn" className="primary" disabled={!ready} aria-describedby={ready ? undefined : "start-why"}
-          onClick={() => game.start({ ...settings, opponent: opponentLevel(settings) })}>{dev.source === "sim" ? m.setup.startSim : m.setup.start}</button>
+          onClick={() => game.start({ ...settings, opponent: opponentLevel(settings), map })}>{dev.source === "sim" ? m.setup.startSim : m.setup.start}</button>
       </div>
     </div>
   );

@@ -8,7 +8,7 @@ import type { OpponentLines } from '../../training/opponent';
 import type { Messages } from './en';
 
 const segName: Record<SegName, string> = {
-  warm: 'ウォームアップ', base: '一定ペース', build: 'ビルドアップ', sprint: 'スプリント', work: '高強度', rest: 'リカバリー', cool: 'クールダウン', ramp: '漸増', step: 'ステージ',
+  warm: 'ウォームアップ', base: '一定ペース', build: 'ビルドアップ', sprint: 'スプリント', work: '高強度', rest: 'リカバリー', cool: 'クールダウン', ramp: '漸増', step: 'ステージ', race: 'レース',
 };
 
 const issues: CoachTexts['issues'] = {
@@ -374,6 +374,7 @@ const ja: Messages = {
     modes: {
       time: { name: '時間', text: '決めた時間を漕ぐ' },
       dist: { name: '距離', text: '決めた距離を漕ぐ' },
+      race: { name: 'レース', text: 'レース距離を全力で漕ぐ' },
       test: { name: '体力テスト', text: '最大パワーを測る' },
     },
     custom: '任意の値',
@@ -417,6 +418,29 @@ const ja: Messages = {
   intensity,
   segName,
   planLabel: { test: '体力テスト', minutes: (n: number) => `${n} 分` },
+  /** races (training/race.ts): announcements, start page, live display, expected times */
+  race: {
+    label: (dist: string) => `レース · ${dist}`,
+    soon: 'レース開始まで 10 秒です。',
+    start: (spm: number, watt: number) => `レーススタート！ストロークレート ${spm}、${watt} ワット。リズムをつかんで、飛ばしすぎないように。`,
+    half: '半分です。そのままのリズムで。',
+    last: (n: number) => `ラスト ${n} メートル！残りの力を出し切って！`,
+    done: 'ゴール！すばらしいレースでした。ゆっくり漕いで呼吸を整えましょう。',
+    finish: (time: string) => `ゴール：${time}`,
+    live: (time: string, km: string) => `ゴール予想 ${time} · ${km} /km`,
+    perKm: '/km',
+    hint: '毎分 18〜20 ストロークで 10 分間ウォームアップし、その後は最後までぎりぎり維持できるパワーで距離を休まず漕ぎます。2000 m はインドアローイングの定番距離です。コーチの艇は予想タイムで進みます。',
+    expected: '予想タイム',
+    pace: 'ペース',
+    time: 'レースタイム',
+    title: '予想レースタイム',
+    best: 'ベスト',
+    basedOn: (list: string) => `計算のもと：${list}。漕ぐほど正確になり、レースの結果が最も重視されます。`,
+    basis: { test: '前回の体力テスト', race: '前回のレース', training: '最も強かったワークアウト' },
+    faster: (t: string) => `予想より ${t} 速い`,
+    slower: (t: string) => `予想より ${t} 遅い`,
+    asExpected: '予想どおり',
+  },
   history: {
     title: '最近のトレーニング', date: '日付', workout: 'トレーニング', time: '時間', distance: '距離', avgW: '平均 W', technique: 'テクニック', points: 'ポイント',
     aborted: '（中断）',

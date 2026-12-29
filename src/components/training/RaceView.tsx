@@ -3,7 +3,8 @@
  *  ("+12 m" green / "−8 m" orange) and changes once per stroke. Banner and the pause overlay (StageOverlay) sit on top.
  *  The points are not shown here (without a reference they meant nothing while rowing); the result shows them. */
 import { useRef, useEffect } from "react";
-import { ghostDistAt } from "@/lib/training/history";
+import { byDistance } from "@/lib/training/plan";
+import { game } from "@/lib/session";
 import { drawRace, type RaceBoat, type RaceCamera } from "@/lib/ui/race";
 import { gapInfo, StrokeLatch } from "@/lib/ui/viewModel";
 import { useI18n } from "@/lib/i18n/useI18n";
@@ -21,10 +22,11 @@ export default function RaceView({ register }: { register: Register }) {
     const s = f.s, m = f.m;
     const seg = f.info.seg;
     const boats: RaceBoat[] = [];
-    if (s.bestGhost) boats.push({ d: ghostDistAt(s.bestGhost, s.elapsed), phi: (s.elapsed * seg.spm / 60) % 1, name: m.scene.best, kind: "ghost" });
+    const ghost = game.ghostDist();
+    if (ghost != null) boats.push({ d: ghost, phi: (s.elapsed * seg.spm / 60) % 1, name: m.scene.best, kind: "ghost" });
     boats.push({ d: s.opponent.d, phi: (s.elapsed * seg.spm / 60 + 0.3) % 1, name: m.scene.coach, kind: "coach" });
     boats.push({ d: s.dispDist, phi: s.phi, drive: s.driveFrac, name: m.scene.you, kind: "you" });
-    drawRace(view, { boats, me: s.dispDist, finish: s.mode === "dist" && s.warmDist != null ? s.warmDist + s.amount : null, reset: s.elapsed < 0.5 || view.dirty && view.span == null, t: f.t }, f.scale);
+    drawRace(view, { boats, me: s.dispDist, finish: byDistance(s.mode) && s.warmDist != null ? s.warmDist + s.amount : null, reset: s.elapsed < 0.5 || view.dirty && view.span == null, t: f.t }, f.scale);
     view.dirty = false;
     // gap: once per stroke
     latch.current.update(f.stroke, f.t, () => ({ gap: s.dispDist - s.opponent.d }));

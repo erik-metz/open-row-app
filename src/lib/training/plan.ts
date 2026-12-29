@@ -1,22 +1,27 @@
 /** Training plan: segments, target watts, coach distance. As in prototype/app.js except the moderate base (`MOD_BASE`);
  *  segments carry a language-neutral name (`name`, `part`/`parts`, `n`), the text comes from `segLabel`. */
 import { clamp, speedFromPower } from '../format';
+import { forecast, RACE_LEAD_SEC, RACE_PACING, raceRate, REF_SHARE } from './race';
 
 export type Intensity = 'easy' | 'mod' | 'hard';
-export type Mode = 'time' | 'dist' | 'test';
+export type Mode = 'time' | 'dist' | 'race' | 'test';
+/** The main part ends with the distance rowed, not with the clock. */
+export const byDistance = (mode: Mode) => mode === 'dist' || mode === 'race';
 export type SegKind = 'warm' | 'base' | 'sprint' | 'work' | 'rest' | 'cool' | 'step';
 /** Segments whose force curve earns technique points and counts in the workout's technique average. Warm-up and
  *  cool-down are rowed easy (often with drills), so their curves say little about the technique. */
 export const TECH_SCORED = (kind: SegKind) => kind !== 'warm' && kind !== 'cool';
 /** Display name of a segment: the kind, `build` for the short progressions in the easy plan (kind `sprint`) or
- *  `ramp` for the steps between the warm-up and the main part (kind `base`). */
-export type SegName = SegKind | 'build' | 'ramp';
+ *  `ramp` for the steps between the warm-up and the main part (kind `base`), `race` for a race (kind `work`). */
+export type SegName = SegKind | 'build' | 'ramp' | 'race';
 
 /** Steady rowing is named by its stroke rate ("20 strokes/min"): "next: steady" said nothing while one was already
  *  rowing steadily, what changes is the rate. */
 export const byRate = (s: { name: SegName }) => s.name === 'base' || s.name === 'ramp';
-/** The same phase for the rower: steady rowing that goes on at the same stroke rate (only the watts change a little). */
-export const samePhase = (a: Segment | undefined | null, b: Segment | undefined | null) => !!a && !!b && byRate(a) && byRate(b) && a.spm === b.spm;
+/** The same phase for the rower: steady rowing that goes on at the same stroke rate (only the watts change a little),
+ *  or the quarters of a race. */
+export const samePhase = (a: Segment | undefined | null, b: Segment | undefined | null) =>
+  !!a && !!b && a.spm === b.spm && ((byRate(a) && byRate(b)) || (a.name === 'race' && b.name === 'race'));
 
 export interface Segment {
   kind: SegKind;
@@ -38,6 +43,8 @@ export interface Segment {
   v: number;
   /** coach distance at the start of the segment */
   d0: number;
+  /** end of a race: no upper limit any more (`Game.raceTick`) */
+  open?: boolean;
   /** the coach boat rows alongside instead of racing (e.g. technique drills, see training/opponent.ts) */
   alongside?: boolean;
 }
@@ -45,7 +52,7 @@ export interface Segment {
 export interface Plan {
   segs: Segment[];
   total: number;
-  intensity: Intensity | 'test';
+  intensity: Intensity | 'test' | 'race';
   warm: number;
   cool: number;
   nSprint: number;
@@ -161,7 +168,7 @@ export const mainEnd = (plan: Plan) => plan.total - plan.cool;
  *  over never change, so segment numbers stay valid. */
 export function setMainEnd(plan: Plan, end: number, ref: number) {
   if (!plan.main) return;
-  const out = plan.segs.filter((s) => s.kind === 'warm');
+  const out = plan.segs.filter((s) => s.start < plan.warm - 0.01);
   let t = plan.warm;
   for (const s of plan.main.segs) {
     const dur = Math.min(s.dur, end - t);
@@ -214,8 +221,49 @@ export function makeTestPlan(ref: number): Plan {
   return finalizePlan({ segs, total: t, intensity: 'test', warm: 300, cool: 0, nSprint: 0, coachTotal: 0, test: { start, inc } }, ref);
 }
 
-export function makePlan(mode: Mode, amount: number, intensity: Intensity, ref: number): Plan {
+/** Before a race: warm-up, two steps of steady rowing to find the rhythm, a minute easy. Together `RACE_LEAD_SEC`. */
+const RACE_LEAD: BlockDef[] = [
+  ['warm', 'warm', 100, 0.4, 18], ['warm', 'warm', 100, 0.5, 18], ['warm', 'warm', 100, 0.6, 18],
+  ['base', 'ramp', 120, 0.66, 18], ['base', 'ramp', 120, 0.75, 20], ['rest', 'rest', 60, 0.5, 18],
+];
+const RACE_COOL = 300;
+
+/** Race over `metres`: without breaks at the power that `map` (the expected maximum aerobic power) allows over that
+ *  distance, in four quarters that get slightly faster. The distance decides when it ends, as in distance workouts. */
+export function makeRacePlan(metres: number, ref: number, map: number): Plan {
+  const { secs, watt } = forecast(map, metres), spm = raceRate(metres), n = RACE_PACING.length;
+  const cool = INTENSITY.mod.cool;
+  const segs: Segment[] = RACE_PACING.map((p, i) => newSeg('work', 'race', secs / n, (watt * p) / ref, spm, i + 1, n));
+  const plan: Plan = {
+    segs: [
+      ...RACE_LEAD.map(([k, name, dur, pf, rate], i) => newSeg(k, name, dur, pf, rate, ...(k === 'warm' ? [i + 1, 3] : []))),
+      ...segs,
+      ...cool.map(([pf, rate], i) => newSeg('cool', 'cool', RACE_COOL / cool.length, pf, rate, i + 1, cool.length)),
+    ],
+    total: 0, intensity: 'race', warm: RACE_LEAD_SEC, cool: RACE_COOL, nSprint: 0, coachTotal: 0,
+    // the last quarter goes on for slower rowers
+    main: { amount: metres, segs: segs.map((s, i) => (i === n - 1 ? { ...s, dur: s.dur + secs * 3 } : { ...s })) },
+  };
+  layout(plan);
+  setMainEnd(plan, mainEndAt(plan, metres, ref), ref);
+  return plan;
+}
+
+/** When the coach boat has covered the distance of the main part (plan seconds). */
+function mainEndAt(plan: Plan, amount: number, ref: number): number {
+  let end = plan.warm, d = 0;
+  for (const s of plan.main!.segs) {
+    const v = speedFromPower(segWatt(s, ref));
+    if (d + v * s.dur >= amount) return end + (amount - d) / v;
+    d += v * s.dur; end += s.dur;
+  }
+  return end;
+}
+
+/** `map`: maximum aerobic power to expect in a race (training/race.ts), by default the one the steady power implies. */
+export function makePlan(mode: Mode, amount: number, intensity: Intensity, ref: number, map = ref / REF_SHARE): Plan {
   if (mode === 'test') return makeTestPlan(ref);
+  if (mode === 'race') return makeRacePlan(amount, ref, map);
   if (mode === 'time') {
     const total = amount * 60, warm = within(warmupSec(total), total, 0.2), cool = within(cooldownSec(total), total, 0.15);
     return finalizePlan(buildPlan(total - warm - cool, intensity, total, warm, cool), ref);
@@ -232,13 +280,7 @@ export function makePlan(mode: Mode, amount: number, intensity: Intensity, ref: 
   // segments for slower rowers too: the distance decides when the main part ends (Game.fitDistance)
   const len = Math.round(S);
   plan.main = { amount, segs: mainSegs(len, cfg, len * 2.5) };
-  let end = plan.warm, d = 0;
-  for (const s of plan.main.segs) {
-    const v = speedFromPower(segWatt(s, ref));
-    if (d + v * s.dur >= amount) { end += (amount - d) / v; break; }
-    d += v * s.dur; end += s.dur;
-  }
-  setMainEnd(plan, end, ref);
+  setMainEnd(plan, mainEndAt(plan, amount, ref), ref);
   return plan;
 }
 
@@ -256,7 +298,7 @@ export const segAt = (plan: Plan, t: number) => {
   return i;
 };
 
-export const AMOUNTS: Record<'time' | 'dist', number[]> = { time: [15, 20, 30, 45, 60], dist: [1000, 2000, 5000, 10000] };
+export const AMOUNTS: Record<Exclude<Mode, 'test'>, number[]> = { time: [15, 20, 30, 45, 60], dist: [1000, 2000, 5000, 10000], race: [1000, 2000, 5000, 10000] };
 /** Key for personal bests / the ghost boat (also stored in the history). `net`: the distance is the main part, without
  *  the warm-up and cool-down (since 2026-12-23), so older runs are not compared with it. */
-export const planKey = (mode: Mode, amount: number, int: Intensity) => (mode === 'test' ? 'test' : `${mode}|${amount}|${int}${mode === 'dist' ? '|net' : ''}`);
+export const planKey = (mode: Mode, amount: number, int: Intensity) => (mode === 'test' ? 'test' : mode === 'race' ? `race|${amount}` : `${mode}|${amount}|${int}${mode === 'dist' ? '|net' : ''}`);

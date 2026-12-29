@@ -33,6 +33,11 @@ export function memoryStore() {
     },
     async deleteWorkout(u, id) { return workouts.delete(k(u, id)); },
     async workoutsByKey(u, key) { return mine(u).filter((w) => w.key === key && w.status === "finished").sort(byStartDesc); },
+    async tracks(u, { since, key }) {
+      return [...workouts.entries()].filter(([id, { row }]) => id.startsWith(u + "|") && row.status === "finished" && (!key || row.key === key) && (!since || row.startedAt >= since))
+        .map(([, w]) => ({ row: w.row, track: w.series.t.map((t, i) => [t, w.series.dist[i]] as [number, number]) }))
+        .sort((a, b) => byStartDesc(a.row, b.row));
+    },
     async setBest(u, key, w) {
       if (!w) bests.delete(k(u, key));
       else bests.set(k(u, key), { key, clientId: w.clientId, durationS: w.durationS, distanceM: w.distanceM, achievedAt: (w.endedAt ?? w.startedAt).toISOString() });

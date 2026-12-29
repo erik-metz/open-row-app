@@ -8,7 +8,7 @@ import type { OpponentLines } from '../../training/opponent';
 import type { Messages } from './en';
 
 const segName: Record<SegName, string> = {
-  warm: 'Warm-up', base: 'Dauerzug', build: 'Steigerung', sprint: 'Sprint', work: 'Belastung', rest: 'Erholung', cool: 'Cooldown', ramp: 'Aufbau', step: 'Stufe',
+  warm: 'Warm-up', base: 'Dauerzug', build: 'Steigerung', sprint: 'Sprint', work: 'Belastung', rest: 'Erholung', cool: 'Cooldown', ramp: 'Aufbau', step: 'Stufe', race: 'Rennen',
 };
 
 const issues: CoachTexts['issues'] = {
@@ -374,6 +374,7 @@ const de: Messages = {
     modes: {
       time: { name: 'Zeit', text: 'Eine feste Zeit rudern' },
       dist: { name: 'Strecke', text: 'Eine feste Strecke rudern' },
+      race: { name: 'Wettkampf', text: 'Eine Renndistanz mit vollem Einsatz' },
       test: { name: 'Leistungstest', text: 'Deine Maximalleistung messen' },
     },
     custom: 'Eigener Wert',
@@ -417,6 +418,29 @@ const de: Messages = {
   intensity,
   segName,
   planLabel: { test: 'Leistungstest', minutes: (n: number) => `${n} min` },
+  /** races (training/race.ts): announcements, start page, live display, expected times */
+  race: {
+    label: (dist: string) => `Wettkampf · ${dist}`,
+    soon: 'Das Rennen startet in 10 Sekunden.',
+    start: (spm: number, watt: number) => `Das Rennen läuft! Schlagzahl ${spm}. ${watt} Watt. Finde deinen Rhythmus und geh nicht zu schnell an.`,
+    half: 'Halbzeit. Bleib in deinem Rhythmus.',
+    last: (n: number) => `Die letzten ${n} Meter! Gib alles, was du noch hast!`,
+    done: 'Im Ziel! Was für ein Rennen. Jetzt locker weiterrudern und durchatmen.',
+    finish: (time: string) => `Rennen geschafft: ${time}`,
+    live: (time: string, km: string) => `Zielzeit ${time} · ${km} /km`,
+    perKm: '/km',
+    hint: '10 Minuten Einrudern mit 18 bis 20 Schlägen/min, dann die Strecke ohne Pause mit der Leistung, die du gerade bis zum Ende halten kannst. 2.000 m sind die klassische Distanz im Indoor-Rudern. Das Coach-Boot fährt deine erwartete Zeit.',
+    expected: 'Erwartete Zeit',
+    pace: 'Tempo',
+    time: 'Rennzeit',
+    title: 'Erwartete Wettkampfzeiten',
+    best: 'Bestzeit',
+    basedOn: (list: string) => `Berechnet aus: ${list}. Je mehr du ruderst, desto genauer wird es; ein Wettkampf zählt am meisten.`,
+    basis: { test: 'letzter Leistungstest', race: 'letzter Wettkampf', training: 'dein stärkstes Training' },
+    faster: (t: string) => `${t} schneller als erwartet`,
+    slower: (t: string) => `${t} langsamer als erwartet`,
+    asExpected: 'genau wie erwartet',
+  },
   history: {
     title: 'Letzte Trainings', date: 'Datum', workout: 'Training', time: 'Zeit', distance: 'Strecke', avgW: 'Ø W', technique: 'Technik', points: 'Punkte',
     aborted: ' (abgebrochen)',

@@ -13,6 +13,9 @@ export const IconClock = () => (
 export const IconFlag = () => (
   <svg {...P}><path d="M5 21V4" /><path d="M5 4h11l-2 4 2 4H5" /></svg>
 );
+export const IconTrophy = () => (
+  <svg {...P}><path d="M7 4h10v5a5 5 0 0 1-10 0z" /><path d="M7 6H3v1a4 4 0 0 0 4 4" /><path d="M17 6h4v1a4 4 0 0 1-4 4" /><path d="M12 14v4" /><path d="M8 21h8" /><path d="M9 18h6" /></svg>
+);
 export const IconBolt = () => (
   <svg {...P}><path d="M13 2L4 14h7l-1 8 9-12h-7z" /></svg>
 );

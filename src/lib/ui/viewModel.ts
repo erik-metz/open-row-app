@@ -4,6 +4,7 @@ import { clamp } from '../format';
 import { ISSUE_REGION } from '../coach/phrases';
 import type { CurveAnalysis } from '../analysis/curve';
 import { samePhase, segAt, type Plan, type SegKind, type Segment } from '../training/plan';
+import { isPaced, RACE_HIGH } from '../training/zones';
 import type { Tone } from './viewStyle';
 import type { TestState } from '../training/game';
 import type { Messages } from '../i18n/locales/en';
@@ -12,12 +13,13 @@ export type Band = [number, number];
 
 /** Green target range of the watts and stroke-rate gauges. Mirrors `computeZone` (training/zones.ts): power is on
  *  target from 90 % (warm-up/cool-down: from 0) up to 125 % (warm-up/cool-down 135 %, hard segments: no upper limit);
- *  stroke rate ±2 (warm-up/cool-down: anything up to +4, sprint: no upper limit). `power: false` = no power target (some drills). */
-export function targetBands(kind: SegKind, watt: number, spm: number, power = true): { power: Band | null; rate: Band } {
+ *  stroke rate ±2 (warm-up/cool-down: anything up to +4, sprint: no upper limit). `power: false` = no power target (some drills).
+ *  `race`: the segment of a race, which limits the power until the last metres. */
+export function targetBands(kind: SegKind, watt: number, spm: number, power = true, race: Partial<Pick<Segment, 'name' | 'open'>> = {}): { power: Band | null; rate: Band } {
   const easy = kind === 'warm' || kind === 'cool';
   const hard = kind === 'sprint' || kind === 'work' || kind === 'step';
-  const pw: Band | null = !power || !watt ? null : easy ? [0, watt * 1.35] : [watt * 0.9, hard ? Infinity : watt * 1.25];
-  const rate: Band = easy ? [0, spm + 4] : [spm - 2, kind === 'sprint' ? Infinity : spm + 2];
+  const pw: Band | null = !power || !watt ? null : easy ? [0, watt * 1.35] : [watt * 0.9, isPaced(race) ? watt * RACE_HIGH : hard ? Infinity : watt * 1.25];
+  const rate: Band = easy ? [0, spm + 4] : [spm - 2, kind === 'sprint' || race.open ? Infinity : spm + 2];
   return { power: pw, rate };
 }
 

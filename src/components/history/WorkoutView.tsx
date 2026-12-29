@@ -5,6 +5,7 @@ import { fmtTime } from "@/lib/format";
 import { bestWorstCurve, segmentsFromStrokes, strokeSeries } from "@/lib/account/historyStats";
 import type { WorkoutDetail } from "@/lib/account/workoutRow";
 import { runLabel } from "@/lib/training/labels";
+import { raceMetres, raceTime } from "@/lib/training/race";
 import type { SegName } from "@/lib/training/plan";
 import { attach, fit, makeView } from "@/lib/ui/canvas";
 import { drawCurveInto } from "@/lib/ui/forceChart";
@@ -42,6 +43,8 @@ export default function WorkoutView({ id, load, onBack, onDelete }: {
     [c.avgRate, w.avgSpm != null ? fmt.num(w.avgSpm, 1) : "–"], [c.strokes, w.strokes], [c.kcal, w.kcal ?? "–"], [c.points, w.points ?? "–"],
     [c.inZone, w.inZone != null ? w.inZone + " %" : "–"], [c.avgTechnique, w.quality != null ? w.quality + " / 100" : "–"],
   ];
+  const metres = raceMetres(w.key), race = metres ? raceTime(w.track, metres) : null;
+  if (race) cards.unshift([m.race.time, fmtTime(race)], [m.race.pace, `${fmtTime((1000 * race) / metres)} ${m.race.perKm}`]);
   if (w.avgHr) cards.push([h.heartRate, `${w.avgHr} / ${w.maxHr ?? "–"}`]);
 
   return (
@@ -73,7 +76,7 @@ export default function WorkoutView({ id, load, onBack, onDelete }: {
                   <tr><th>{h.segment}</th><th>{h.duration}</th><th>{h.avgW}</th><th>{h.avgRate}</th><th>{h.technique}</th></tr>
                   {segs.map((g, i) => (
                     <tr key={i}>
-                      <td>{m.segName[g.kind as SegName] ?? g.kind}</td><td>{fmtTime(g.end - g.start)}</td><td>{g.avgW}</td>
+                      <td>{m.segName[metres && g.kind === "work" ? "race" : (g.kind as SegName)] ?? g.kind}</td><td>{fmtTime(g.end - g.start)}</td><td>{g.avgW}</td>
                       <td>{fmt.num(g.avgSpm, 1)}</td><td>{g.avgQ ?? "–"}</td>
                     </tr>
                   ))}

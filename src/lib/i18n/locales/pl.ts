@@ -14,7 +14,7 @@ const W = (n: number) => {
 };
 
 const segName: Record<SegName, string> = {
-  warm: 'Rozgrzewka', base: 'Tempo ciągłe', build: 'Przyspieszenie', sprint: 'Sprint', work: 'Odcinek', rest: 'Odpoczynek', cool: 'Schłodzenie', ramp: 'Narastanie', step: 'Stopień',
+  warm: 'Rozgrzewka', base: 'Tempo ciągłe', build: 'Przyspieszenie', sprint: 'Sprint', work: 'Odcinek', rest: 'Odpoczynek', cool: 'Schłodzenie', ramp: 'Narastanie', step: 'Stopień', race: 'Wyścig',
 };
 
 const issues: CoachTexts['issues'] = {
@@ -380,6 +380,7 @@ const pl: Messages = {
     modes: {
       time: { name: 'Czas', text: 'Wiosłuj przez ustalony czas' },
       dist: { name: 'Dystans', text: 'Wiosłuj ustalony dystans' },
+      race: { name: 'Zawody', text: 'Dystans wyścigowy na pełnych obrotach' },
       test: { name: 'Test wydolności', text: 'Zmierz swoją maksymalną moc' },
     },
     custom: 'Inna wartość',
@@ -423,6 +424,29 @@ const pl: Messages = {
   intensity,
   segName,
   planLabel: { test: 'Test wydolności', minutes: (n: number) => `${n} min` },
+  /** races (training/race.ts): announcements, start page, live display, expected times */
+  race: {
+    label: (dist: string) => `Zawody · ${dist}`,
+    soon: 'Wyścig rusza za 10 sekund.',
+    start: (spm: number, watt: number) => `Wyścig trwa! Tempo ${spm}. Moc ${watt} W. Znajdź swój rytm i nie zaczynaj za szybko.`,
+    half: 'Połowa dystansu. Trzymaj swój rytm.',
+    last: (n: number) => `Ostatnie ${n} metrów! Daj z siebie wszystko!`,
+    done: 'Meta! Co za wyścig. Teraz wiosłuj lekko i złap oddech.',
+    finish: (time: string) => `Meta: ${time}`,
+    live: (time: string, km: string) => `Meta w ${time} · ${km} /km`,
+    perKm: '/km',
+    hint: '10 minut rozgrzewki w tempie 18–20 pociągnięć/min, potem cały dystans bez przerwy z mocą, którą utrzymasz akurat do końca. 2000 m to klasyczny dystans w wioślarstwie halowym. Łódź trenera płynie w Twoim przewidywanym czasie.',
+    expected: 'Przewidywany czas',
+    pace: 'Tempo',
+    time: 'Czas wyścigu',
+    title: 'Przewidywane czasy wyścigów',
+    best: 'Najlepszy',
+    basedOn: (list: string) => `Podstawa: ${list}. Im więcej wiosłujesz, tym dokładniejszy wynik; najwięcej liczy się wyścig.`,
+    basis: { test: 'ostatni test wydolności', race: 'ostatni wyścig', training: 'Twój najmocniejszy trening' },
+    faster: (t: string) => `${t} szybciej niż przewidywano`,
+    slower: (t: string) => `${t} wolniej niż przewidywano`,
+    asExpected: 'dokładnie tak, jak przewidywano',
+  },
   history: {
     title: 'Ostatnie treningi', date: 'Data', workout: 'Trening', time: 'Czas', distance: 'Dystans', avgW: 'Śr. W', technique: 'Technika', points: 'Punkty',
     aborted: ' (przerwany)',
