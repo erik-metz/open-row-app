@@ -5,13 +5,14 @@ import { clamp } from "@/lib/format";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { AMOUNTS, type Intensity, type Mode } from "@/lib/training/plan";
 import { settings, type Settings } from "@/lib/training/settings";
-import { IconBolt, IconClock, IconFlag } from "./icons";
+import { IconBolt, IconClock, IconFlag, IconTrophy } from "./icons";
 import PlanPreview from "./PlanPreview";
 import { onEnter, Segmented, Step } from "./ui";
 
 const MODES: { mode: Mode; icon: React.ReactNode }[] = [
   { mode: "time", icon: <IconClock /> },
   { mode: "dist", icon: <IconFlag /> },
+  { mode: "race", icon: <IconTrophy /> },
   { mode: "test", icon: <IconBolt /> },
 ];
 const INTENSITIES: Intensity[] = ["easy", "mod", "hard"];
@@ -20,13 +21,13 @@ export default function WorkoutStep({ n, update }: { n: number; update: (patch: 
   const { m, fmt } = useI18n();
   const S = m.start;
   const isTest = settings.mode === "test";
-  const amounts = isTest ? [] : AMOUNTS[settings.mode as "time" | "dist"];
+  const amounts = isTest ? [] : AMOUNTS[settings.mode as Exclude<Mode, "test">];
   const custom = !isTest && !amounts.includes(settings.amount);
 
-  const setMode = (mode: Mode) => update({ mode, amount: mode === "time" ? 30 : mode === "dist" ? 2000 : 0 });
+  const setMode = (mode: Mode) => update({ mode, amount: mode === "time" ? 30 : mode === "dist" ? 2000 : mode === "race" ? 5000 : 0 });
   const commitAmount = (raw: string) => {
     const v = Math.round(+raw);
-    if (v > 0) update({ amount: settings.mode === "time" ? clamp(v, 3, 240) : clamp(v, 200, 100000) });
+    if (v > 0) update({ amount: settings.mode === "time" ? clamp(v, 3, 240) : settings.mode === "race" ? clamp(v, 500, 42195) : clamp(v, 200, 100000) });
   };
 
   return (
@@ -66,13 +67,13 @@ export default function WorkoutStep({ n, update }: { n: number; update: (patch: 
                 </span>
               </div>
             </div>
-            <div className="st-field">
+            {settings.mode === "race" ? <p className="st-hint">{m.race.hint}</p> : <div className="st-field">
               <div className="st-field-head"><span>{S.intensity}</span></div>
               <Segmented id="intens-row" label={S.intensity} value={settings.intensity}
                 options={INTENSITIES.map((k) => ({ value: k, label: m.intensity[k].name }))}
                 onChange={(k) => update({ intensity: k })} />
               <p className="st-hint">{m.intensity[settings.intensity].text}</p>
-            </div>
+            </div>}
           </div>
         )}
 

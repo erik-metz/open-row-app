@@ -8,7 +8,7 @@ import type { OpponentLines } from '../../training/opponent';
 import type { Messages } from './en';
 
 const segName: Record<SegName, string> = {
-  warm: 'Warming-up', base: 'Duurroeien', build: 'Versnelling', sprint: 'Sprint', work: 'Blok', rest: 'Herstel', cool: 'Cooling-down', ramp: 'Opbouw', step: 'Trede',
+  warm: 'Warming-up', base: 'Duurroeien', build: 'Versnelling', sprint: 'Sprint', work: 'Blok', rest: 'Herstel', cool: 'Cooling-down', ramp: 'Opbouw', step: 'Trede', race: 'Race',
 };
 
 const issues: CoachTexts['issues'] = {
@@ -374,6 +374,7 @@ const nl: Messages = {
     modes: {
       time: { name: 'Tijd', text: 'Een vaste tijd roeien' },
       dist: { name: 'Afstand', text: 'Een vaste afstand roeien' },
+      race: { name: 'Wedstrijd', text: 'Een wedstrijdafstand op vol vermogen' },
       test: { name: 'Conditietest', text: 'Meet je maximale vermogen' },
     },
     custom: 'Eigen waarde',
@@ -417,6 +418,29 @@ const nl: Messages = {
   intensity,
   segName,
   planLabel: { test: 'Conditietest', minutes: (n: number) => `${n} min` },
+  /** races (training/race.ts): announcements, start page, live display, expected times */
+  race: {
+    label: (dist: string) => `Wedstrijd · ${dist}`,
+    soon: 'De race start over 10 seconden.',
+    start: (spm: number, watt: number) => `De race is begonnen! Slagtempo ${spm}. ${watt} watt. Zoek je ritme en start niet te snel.`,
+    half: 'Halverwege. Blijf in je ritme.',
+    last: (n: number) => `De laatste ${n} meter! Geef alles wat je nog hebt!`,
+    done: 'Finish! Wat een race. Roei nu rustig uit en kom op adem.',
+    finish: (time: string) => `Finish: ${time}`,
+    live: (time: string, km: string) => `Finish in ${time} · ${km} /km`,
+    perKm: '/km',
+    hint: '10 minuten warming-up met 18 tot 20 slagen/min, daarna de afstand zonder pauze op het vermogen dat je net tot het einde volhoudt. 2.000 m is de klassieke afstand bij indoorroeien. De coachboot vaart je verwachte tijd.',
+    expected: 'Verwachte tijd',
+    pace: 'Tempo',
+    time: 'Racetijd',
+    title: 'Verwachte wedstrijdtijden',
+    best: 'Beste',
+    basedOn: (list: string) => `Berekend uit: ${list}. Hoe meer je roeit, hoe nauwkeuriger het wordt; een wedstrijd telt het zwaarst.`,
+    basis: { test: 'laatste conditietest', race: 'laatste wedstrijd', training: 'je sterkste training' },
+    faster: (t: string) => `${t} sneller dan verwacht`,
+    slower: (t: string) => `${t} langzamer dan verwacht`,
+    asExpected: 'precies zoals verwacht',
+  },
   history: {
     title: 'Laatste trainingen', date: 'Datum', workout: 'Training', time: 'Tijd', distance: 'Afstand', avgW: 'Gem. W', technique: 'Techniek', points: 'Punten',
     aborted: ' (afgebroken)',

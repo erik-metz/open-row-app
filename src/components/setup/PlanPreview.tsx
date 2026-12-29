@@ -8,6 +8,10 @@ import { bestRun, tests } from "@/lib/training/history";
 import { settings } from "@/lib/training/settings";
 import { planSlots } from "@/lib/technique/slots";
 import { techKey } from "@/lib/technique/settings";
+import { raceCapacity } from "@/lib/account/sync";
+import { forecast } from "@/lib/training/race";
+import { useAccount } from "../account/useAccount";
+import RaceTimes from "../RaceTimes";
 import PlanTimeline from "../PlanTimeline";
 import { TestTrend } from "../ZoneTable";
 
@@ -23,8 +27,10 @@ function Stat({ label, value, sub, tone }: { label: string; value: React.ReactNo
 
 export default function PlanPreview() {
   const { m } = useI18n();
-  const isTest = settings.mode === "test";
-  const plan = makePlan(settings.mode, settings.amount, settings.intensity, settings.ref);
+  useAccount(); // the expected race power comes from the account
+  const isTest = settings.mode === "test", isRace = settings.mode === "race";
+  const map = isRace ? raceCapacity().map : undefined;
+  const plan = makePlan(settings.mode, settings.amount, settings.intensity, settings.ref, map);
   const slots = isTest ? [] : planSlots(plan, settings.technique);
 
   return (
@@ -41,15 +47,15 @@ export default function PlanPreview() {
           <>
             <span><i style={{ background: "var(--warm)" }} />{m.segName.warm}</span>
             <span><i style={{ background: "var(--base)" }} />{m.segName.base}</span>
-            <span><i style={{ background: "var(--sprint)" }} />{m.setup.legendWork}</span>
+            <span><i style={{ background: "var(--sprint)" }} />{isRace ? m.segName.race : m.setup.legendWork}</span>
             <span><i style={{ background: "var(--rest)" }} />{m.segName.rest}</span>
             <span><i style={{ background: "var(--cool)" }} />{m.segName.cool}</span>
             {slots.length > 0 && <span><i className="tech" />{m.technique.ui.legend}</span>}
           </>
         )}
       </div>
-      {isTest ? <TestInfo plan={plan} /> : <PlanStats plan={plan} />}
-      {!isTest && slots.length > 0 && <p className="st-hint" id="tech-planned">{m.technique.ui.planned(slots.length)}</p>}
+      {isTest ? <TestInfo plan={plan} /> : isRace ? <RaceStats plan={plan} map={map!} /> : <PlanStats plan={plan} />}
+      {!isTest && !isRace && slots.length > 0 && <p className="st-hint" id="tech-planned">{m.technique.ui.planned(slots.length)}</p>}
     </div>
   );
 }
@@ -71,6 +77,24 @@ function PlanStats({ plan }: { plan: Plan }) {
         {main && <Stat label={S.target} value={`${main.watt} W`} sub={`${main.spm}${m.view.perMin} · ${fmtPace(main.watt)} /500 m`} />}
       </div>
       {best && <p className="st-best" id="plan-best"><i aria-hidden />{S.best(fmtTime(best.secs), fmt.dist(best.dist))}</p>}
+    </>
+  );
+}
+
+function RaceStats({ plan, map }: { plan: Plan; map: number }) {
+  const { m, fmt } = useI18n();
+  const S = m.start, metres = settings.amount;
+  const f = forecast(map, metres), seg = plan.segs.find((s) => s.name === "race")!;
+  return (
+    <>
+      <div className="st-stats" id="plan-text">
+        <Stat label={m.race.expected} value={fmtTime(f.secs)} sub={fmt.dist(metres)} tone="coach" />
+        <Stat label={S.target} value={`${Math.round(f.watt)} W`} sub={`${seg.spm}${m.view.perMin}`} />
+        <Stat label={m.race.pace} value={`${fmtTime((1000 * f.secs) / metres)} ${m.race.perKm}`} sub={`${fmtPace(f.watt)} /500 m`} />
+        <Stat label={S.duration} value={fmtTime(plan.total)} sub={S.phases(fmtTime(plan.warm), fmtTime(plan.cool))} />
+      </div>
+      <h3 className="st-sub" style={{ marginTop: 20 }}>{m.race.title}</h3>
+      <RaceTimes />
     </>
   );
 }

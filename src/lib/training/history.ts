@@ -3,6 +3,7 @@ import { store } from '../store';
 import type { TestResult } from './fitnessTest';
 import { pickBest } from './best';
 import type { DrillRecord } from './result';
+import { raceMetres, raceTime, trackDistAt } from './race';
 
 export interface HistoryRun {
   /** client id (set since accounts were added; older runs use `localRunId`) */
@@ -38,21 +39,20 @@ export interface StoredTest extends TestResult { date: string }
 export const history = (): HistoryRun[] => store.get('history', []);
 export const tests = (): StoredTest[] => store.get('tests', []);
 
+/** Seconds that count in a comparison: a race without its warm-up and cool-down. */
+export const runSecs = (r: Pick<HistoryRun, 'key' | 'secs' | 'track'>) => {
+  const metres = raceMetres(r.key);
+  return metres ? raceTime(r.track ?? [], metres) ?? Infinity : r.secs;
+};
+
 export function bestRun(key: string, runs: HistoryRun[] = history()): HistoryRun | null {
-  return pickBest(key, runs, (r) => ({ key: r.key, complete: r.complete, secs: r.secs, dist: r.dist, trackPoints: r.track?.length ?? 0 }));
+  return pickBest(key, runs, (r) => ({ key: r.key, complete: r.complete, secs: runSecs(r), dist: r.dist, trackPoints: r.track?.length ?? 0 }));
 }
 
 /** Stable id of a local run: its own id, or one derived from end time + plan key for runs saved before accounts. */
 export const localRunId = (r: Pick<HistoryRun, 'id' | 'date' | 'key'>) => r.id ?? `local-${r.date}-${r.key}`;
 
-export function ghostDistAt(run: Pick<HistoryRun, 'track'>, t: number): number {
-  const tr = run.track;
-  if (t <= 0) return 0;
-  for (let i = 1; i < tr.length; i++) {
-    if (t <= tr[i][0]) { const [t0, d0] = tr[i - 1], [t1, d1] = tr[i]; return d0 + ((d1 - d0) * (t - t0)) / Math.max(0.01, t1 - t0); }
-  }
-  return tr[tr.length - 1][1];
-}
+export const ghostDistAt = (run: Pick<HistoryRun, 'track'>, t: number): number => trackDistAt(run.track, t);
 
 /** Simulated workouts (and their test result) are kept apart: never in the history, bests, ghost boat, tests or
  *  the account – only the last few, for checking the app. */

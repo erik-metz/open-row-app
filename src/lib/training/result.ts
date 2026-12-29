@@ -3,11 +3,12 @@ import { fmtTime, type Fmt } from '../format';
 import type { CurveAnalysis } from '../analysis/curve';
 import { topIssue } from '../analysis/curve';
 import type { Messages } from '../i18n/locales/en';
-import type { GameState } from './game';
+import type { GameState, StrokeLogEntry } from './game';
 import type { TestResult } from './fitnessTest';
 import { saveRun, saveSimRun, saveTest, tests, type HistoryRun } from './history';
 import { planLabel, segLabel } from './labels';
 import { TECH_SCORED } from './plan';
+import { impliedMap, raceTime, REF_SHARE } from './race';
 import { hrSummary, hrZone, HR_ZONES } from './heartRate';
 import type { DrillDone } from '../technique/engine';
 import type { CheckKind, DrillId } from '../technique/catalog';
@@ -70,6 +71,8 @@ export interface RunResult {
   hero: { secs: number; dist: number; avgP: number; inZone: number };
   /** vs. the best run of the same plan; null for the first run, tests and unfinished runs */
   compare: Compare | null;
+  /** finished race: its time, the time expected at the start, seconds per kilometre */
+  race: { secs: number; expected: number; perKm: number } | null;
   /** heart rate: average, maximum and the share of strokes in zones 1–5 (null without a strap; zones null without a maximum) */
   hr: { avg: number; max: number; zones: number[] | null } | null;
 }
@@ -78,17 +81,22 @@ export interface RunResult {
 export function summarize(g: GameState, analyses: (CurveAnalysis | null)[], aborted: boolean, currentRef: number, m: Messages, fmt: Fmt,
   meta: Pick<HistoryRun, 'id' | 'startedAt'> = {}, sim = false, maxHr: number | null = null, restHr: number | null = null): RunResult {
   const strokes = g.strokeLog;
-  const avgP = strokes.length ? strokes.reduce((s, x) => s + x.p, 0) / strokes.length : 0;
-  const avgSpm = strokes.length ? strokes.reduce((s, x) => s + x.spm, 0) / strokes.length : 0;
+  const mean = (xs: StrokeLogEntry[], f: (x: StrokeLogEntry) => number) => (xs.length ? xs.reduce((s, x) => s + f(x), 0) / xs.length : 0);
+  const avgP = mean(strokes, (x) => x.p);
+  // a finished race is shown without its warm-up and cool-down (the history keeps the whole workout)
+  const raceSecs = g.race?.secs ?? null, from = g.plan!.warm;
+  const shown = raceSecs == null ? strokes : strokes.filter((x) => x.t >= from && x.t <= from + raceSecs);
+  const shownP = mean(shown, (x) => x.p), avgSpm = mean(shown, (x) => x.spm);
   // technique average: only strokes rowed for real (no warm-up, cool-down or drills); all strokes if there are none
   const withQ = strokes.filter((x) => x.q != null), main = withQ.filter((x) => !x.drill && TECH_SCORED(x.seg));
   const qs = (main.length ? main : withQ).map((x) => x.q as number);
   const avgQ = qs.length ? qs.reduce((a, b) => a + b, 0) / qs.length : null;
   // technique drill strokes do not count against "on target" (Plan 10)
-  const rated = strokes.filter((x) => !x.drill);
-  const inZone = rated.length ? (100 * rated.filter((x) => x.inZone).length) / rated.length : 0;
+  const share = (xs: StrokeLogEntry[]) => { const r = xs.filter((x) => !x.drill); return r.length ? (100 * r.filter((x) => x.inZone).length) / r.length : 0; };
+  const inZone = share(strokes), shownZone = share(shown);
   const dist = g.dispDist, secs = g.elapsed;
-  let title = aborted ? m.result.ended : m.result.done;
+  const shownSecs = raceSecs ?? secs, shownDist = raceSecs == null ? dist : g.amount;
+  let title = raceSecs != null ? m.race.finish(fmtTime(raceSecs)) : aborted ? m.result.ended : m.result.done;
   const tr = g.test && g.test.result;
   if (g.test) title = tr ? m.result.testTitle(tr.map) : g.test.hrLost ? m.result.testHrLost : m.result.testAborted;
   let test: RunResult['test'] = null;
@@ -98,9 +106,9 @@ export function summarize(g: GameState, analyses: (CurveAnalysis | null)[], abor
   }
   const c = m.result.cards;
   const cards: [string, string | number][] = [
-    [c.time, fmtTime(secs)], [c.distance, fmt.dist(dist)], [c.avgPower, Math.round(avgP) + ' W'],
-    [c.avgPace, secs > 0 && dist > 0 ? fmtTime((500 * secs) / dist) : '–'], [c.avgRate, fmt.num(avgSpm, 1)],
-    [c.strokes, strokes.length], [c.kcal, Math.round(g.kcal)], [c.points, g.score], [c.inZone, Math.round(inZone) + ' %'],
+    [c.time, fmtTime(shownSecs)], [c.distance, fmt.dist(shownDist)], [c.avgPower, Math.round(shownP) + ' W'],
+    [c.avgPace, shownSecs > 0 && shownDist > 0 ? fmtTime((500 * shownSecs) / shownDist) : '–'], [c.avgRate, fmt.num(avgSpm, 1)],
+    [c.strokes, strokes.length], [c.kcal, Math.round(g.kcal)], [c.points, g.score], [c.inZone, Math.round(shownZone) + ' %'],
     [c.avgTechnique, avgQ != null ? Math.round(avgQ) + ' / 100' : '–'],
   ];
   const hr = hrSummary(strokes.map((x) => x.hr));
@@ -123,6 +131,10 @@ export function summarize(g: GameState, analyses: (CurveAnalysis | null)[], abor
   let refSuggestion: RunResult['refSuggestion'] = null;
   if (tr) {
     refSuggestion = { value: tr.ref, label: m.result.refFromTest(tr.ref, currentRef), saved: m.result.refFromTestSaved };
+  } else if (g.race) {
+    // the race itself is the best measure; the easy rowing before it says nothing
+    const sug = raceSecs == null ? currentRef : Math.round((impliedMap(g.amount, raceSecs) * REF_SHARE) / 5) * 5;
+    if (Math.abs(sug - currentRef) / currentRef > 0.08) refSuggestion = { value: sug, label: m.result.refAdjust(sug, currentRef), saved: m.result.refSaved };
   } else if (n && !g.test) {
     const sug = Math.round(sum / n / 5) * 5;
     if (Math.abs(sug - currentRef) / currentRef > 0.08 && inZone < 90) {
@@ -152,7 +164,8 @@ export function summarize(g: GameState, analyses: (CurveAnalysis | null)[], abor
   let compare: Compare | null = null;
   const best = g.bestGhost;
   if (best && best.complete && !aborted && !g.test) {
-    compare = g.mode === 'dist' ? { kind: 'time', delta: Math.round(best.secs - secs) } : { kind: 'dist', delta: Math.round(dist - best.dist) };
+    const bestRace = raceSecs == null ? null : raceTime(best.track, g.amount);
+    compare = raceSecs != null ? (bestRace == null ? null : { kind: 'time', delta: Math.round(bestRace - raceSecs) }) : g.mode === 'dist' ? { kind: 'time', delta: Math.round(best.secs - secs) } : { kind: 'dist', delta: Math.round(dist - best.dist) };
   }
   // time in heart-rate zones (by strokes)
   let hrOut: RunResult['hr'] = null;
@@ -166,5 +179,6 @@ export function summarize(g: GameState, analyses: (CurveAnalysis | null)[], abor
     hrOut = { avg: hr.avg, max: hr.max, zones };
   }
   return { aborted, title, test, cards, rows, bestCurve: g.bestCurve, tip, refSuggestion: sim ? null : refSuggestion, drills: drillRows(drills, m, fmt), sim,
-    label: planLabel(g.mode, g.amount, g.intensity, m, fmt), hero: { secs, dist, avgP, inZone }, compare, hr: hrOut };
+    label: planLabel(g.mode, g.amount, g.intensity, m, fmt), hero: { secs: shownSecs, dist: shownDist, avgP: shownP, inZone: shownZone },
+    race: raceSecs == null ? null : { secs: raceSecs, expected: g.race!.expected, perKm: (1000 * raceSecs) / g.amount }, compare, hr: hrOut };
 }

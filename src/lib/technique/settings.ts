@@ -1,5 +1,6 @@
 /** Technique settings, experience profile and device profile (Plan 10). Stored inside the shared settings object
  *  (`Settings.technique`, `.experience`, `.device`); `migrate*` fill in defaults for older stored settings. */
+import { isRaceKey } from '../training/race';
 import { DRILL_IDS, drillById, type DrillId, type DrillLevel, type Requirement } from './catalog';
 
 export type Frequency = 'few' | 'normal' | 'many';
@@ -78,4 +79,4 @@ export function deviceCaps(p: DeviceProfile, forceCurve: boolean): Set<Requireme
 
 /** Technique changes the workout, so personal bests and the ghost boat only compare runs with the same setting. */
 export const techniqueActive = (t: TechniqueSettings | undefined) => !!t && (t.on || t.warmup);
-export const techKey = (key: string, t: TechniqueSettings | undefined) => (key !== 'test' && techniqueActive(t) ? `${key}|tech` : key);
+export const techKey = (key: string, t: TechniqueSettings | undefined) => (key !== 'test' && !isRaceKey(key) && techniqueActive(t) ? `${key}|tech` : key);

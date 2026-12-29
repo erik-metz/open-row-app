@@ -1,6 +1,6 @@
 "use client";
 /** Segment bar (Plan 5): segment name, progress through it and one countdown to what comes next ("Sprint in 0:48");
- *  in the step test also the goal step (so the test is not open-ended) and the result during the cool-down.
+ *  in a race the finish time at the pace so far; in the step test also the goal step (so the test is not open-ended) and the result during the cool-down.
  *  Clock texts tick once per second; the bar fills smoothly. */
 import { useEffect, useRef, useState } from "react";
 import { fmtTime } from "@/lib/format";
@@ -27,7 +27,8 @@ export default function SegmentBar({ register }: { register: Register }) {
     // next segment (or the finish) on the clock; at the end of a distance in metres
     const when = info.unit === "s" ? fmtTime(info.nextIn) : fmt.dist(info.nextIn);
     setText(next.current, info.next ? m.view.nextIn(segLabel(info.next, m), when) : m.view.finishIn(when));
-    const g = testGoalText(f.s.test, info.seg, m.view);
+    const finish = f.s.mainDone ? null : game.raceProjection();
+    const g = finish != null ? m.race.live(fmtTime(finish), fmtTime((1000 * finish) / f.s.amount)) : testGoalText(f.s.test, info.seg, m.view);
     setText(goal.current, g);
     if (goal.current) goal.current.hidden = !g;
     const v = timelineView(f.s.plan!, f.s.test, f.pt);

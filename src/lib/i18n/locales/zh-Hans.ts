@@ -8,7 +8,7 @@ import type { OpponentLines } from '../../training/opponent';
 import type { Messages } from './en';
 
 const segName: Record<SegName, string> = {
-  warm: '热身', base: '匀速划', build: '渐加速', sprint: '冲刺', work: '强度段', rest: '恢复', cool: '放松', ramp: '递增', step: '阶段',
+  warm: '热身', base: '匀速划', build: '渐加速', sprint: '冲刺', work: '强度段', rest: '恢复', cool: '放松', ramp: '递增', step: '阶段', race: '比赛',
 };
 
 const issues: CoachTexts['issues'] = {
@@ -374,6 +374,7 @@ const zh: Messages = {
     modes: {
       time: { name: '时间', text: '划固定的时间' },
       dist: { name: '距离', text: '划固定的距离' },
+      race: { name: '比赛', text: '全力划完一个比赛距离' },
       test: { name: '体能测试', text: '测出你的最大功率' },
     },
     custom: '自定义',
@@ -417,6 +418,29 @@ const zh: Messages = {
   intensity,
   segName,
   planLabel: { test: '体能测试', minutes: (n: number) => `${n} 分钟` },
+  /** races (training/race.ts): announcements, start page, live display, expected times */
+  race: {
+    label: (dist: string) => `比赛 · ${dist}`,
+    soon: '比赛将在 10 秒后开始。',
+    start: (spm: number, watt: number) => `比赛开始！桨频 ${spm}，功率 ${watt} 瓦。找到节奏，起步不要太快。`,
+    half: '已完成一半，保持你的节奏。',
+    last: (n: number) => `最后 ${n} 米！拼尽全力！`,
+    done: '到达终点！划得漂亮。现在轻松划，调整呼吸。',
+    finish: (time: string) => `完赛：${time}`,
+    live: (time: string, km: string) => `预计完赛 ${time} · ${km} /公里`,
+    perKm: '/公里',
+    hint: '先以每分钟 18 至 20 桨热身 10 分钟，然后以刚好能坚持到终点的功率不间断划完全程。2000 米是室内赛艇的经典距离。教练船按你的预计成绩前进。',
+    expected: '预计成绩',
+    pace: '配速',
+    time: '比赛成绩',
+    title: '预计比赛成绩',
+    best: '最佳',
+    basedOn: (list: string) => `计算依据：${list}。划得越多，估算越准；比赛的权重最大。`,
+    basis: { test: '最近一次体能测试', race: '最近一次比赛', training: '你最强的一次训练' },
+    faster: (t: string) => `比预计快 ${t}`,
+    slower: (t: string) => `比预计慢 ${t}`,
+    asExpected: '与预计完全一致',
+  },
   history: {
     title: '最近的训练', date: '日期', workout: '训练', time: '时间', distance: '距离', avgW: '平均 W', technique: '技术', points: '得分',
     aborted: '（已中止）',

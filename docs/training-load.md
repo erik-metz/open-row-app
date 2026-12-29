@@ -106,6 +106,27 @@ harder. The old plan asked for up to 350 J per stroke at 20 strokes/min, about 8
 the hardest minute of the step test. Low rates now also get lower watts. If a steady segment still averages below 90 % of its
 target, the later targets come down (`Game.easeTargets`, never below 60 % of the plan).
 
+### Races
+
+A race (`training/race.ts`, `makeRacePlan`) is 1, 2, 5 or 10 km (or any distance from 500 m to a marathon) without a break.
+2000 m is the standard distance of indoor rowing.
+
+- **Before the start, always 10 min:** 5 min warm-up, 2 min at 18 and 2 min at 20 strokes/min, 1 min easy. `raceTime` finds
+  the race in the stored track by this fixed length, so it must not change.
+- **Power:** what can just be held to the end, from the maximum aerobic power (MAP) expected in a race:
+  `P(t) = MAP · (t / 5 min)^−0.15`. That is about 80 % of MAP for a 22-min 5 km (≈ 1.1 × steady power) and 71 % for a
+  46-min 10 km (≈ the steady power), and 3–9 s /500 m per doubling of the distance (Paul's law: 5 s).
+- **Pacing:** four quarters at 97, 99, 101 and 103 % of it. More than 12 % above the target counts as too fast, until the
+  last 500 m (250 m in 1 km), where all limits fall. A quarter below 90 % lowers the rest (`Game.easeTargets`).
+- **Stroke rate:** 30 (1 km), 28 (2 km), 26 (up to 6 km), 24.
+
+The **expected MAP** (`capacity`) is a weighted mean of the last race (4), the steady power / 0.72 (2) and the last step
+test (1); races and tests count for 90 days. The step test counts least because its one-minute steps flatter: after the test
+of 2026-12-19 the suggested 150 W were too much and the steady power went down to 130 W. The best 5–45 min stretch of any
+workout is a lower limit, since workouts are easier than possible and can only prove "at least this much". Heart rate is not
+used. Signed in, only the account's own workouts count (`/api/evidence`), because several people may use one browser.
+These numbers are a model, not yet checked against a race.
+
 ## 5. Are the watts right? A check without a second meter
 
 The heart rate of a step test rises linearly with the power. Extending that line to the maximum heart rate gives the

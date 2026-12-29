@@ -2,7 +2,7 @@
  *  The flow is unchanged from prototype/app.js (object `game`). Side effects (voice, metronome, saving) and the
  *  texts of the active language go through `GameDeps`, so the logic can be tested without a browser and a 3D scene
  *  can later read the same state. */
-import { clamp, kcalPerHour, now, speedFromPower } from '../format';
+import { clamp, fmtTime, kcalPerHour, now, speedFromPower } from '../format';
 import { resample, type CurveAnalysis } from '../analysis/curve';
 import { ISSUE_KEYS, phrasesFor, type CoachStyle, type IssueKey, type Phrases } from '../coach/phrases';
 import { pickCoachHint, type CueState, type RecentStroke } from '../coach/rules';
@@ -11,8 +11,9 @@ import type { Messages } from '../i18n/locales/en';
 import { evaluateTest, testGoal, testHr, type TestResult } from './fitnessTest';
 import type { HistoryRun } from './history';
 import { segLabel } from './labels';
-import { byRate, coachDistAt, finalizePlan, mainEnd, mainLimit, makePlan, planKey, samePhase, segAt, segWatt, setMainEnd, TECH_SCORED, TEST_COOL_SEC, type Intensity, type Mode, type Plan, type Segment } from './plan';
+import { byDistance, byRate, coachDistAt, finalizePlan, mainEnd, mainLimit, makePlan, planKey, samePhase, segAt, segWatt, setMainEnd, TECH_SCORED, TEST_COOL_SEC, type Intensity, type Mode, type Plan, type Segment } from './plan';
 import { createOpponent, OVERTAKE_BONUS, stepOpponent, TAUNT_GAP_MS, updateLead, type Aggressiveness, type OpponentLines, type OpponentState } from './opponent';
+import { finalMetres, forecast, REF_SHARE, trackDistAt } from './race';
 import { computeZone, type PowerZone, type RateZone } from './zones';
 import { createTechState, fitSlots, drillTargets, dueSlot, previewDue, previewLeft, techStroke, techTick, type TechEvent, type TechState } from '../technique/engine';
 import { planSlots } from '../technique/slots';
@@ -56,8 +57,10 @@ export interface GameState {
   elapsed: number; lastTick: number; startDist: number; startStrokes: number | null; dispDist: number;
   /** distance rowed when the warm-up ended; null before */
   warmDist: number | null;
-  /** distance workouts: the distance is rowed, the cool-down runs */
+  /** distance workouts and races: the distance is rowed, the cool-down runs */
   mainDone: boolean;
+  /** race: expected time at the start, own time once finished, and the last announcement made */
+  race: { expected: number; secs: number | null; said: 'soon' | 'start' | 'half' | 'final' | null } | null;
   /** workout time of the last look at when the distance will be done (`Game.fitDistance`) */
   fitAt: number;
   score: number; streak: number; kcal: number; segIdx: number;
@@ -82,6 +85,8 @@ export interface GameConfig {
   technique?: TechniqueSettings; device?: DeviceProfile; experience?: Experience;
   /** coach boat aggressiveness 0–3 (0 = follows the plan exactly, the behaviour before plan 9) */
   opponent?: Aggressiveness;
+  /** races: expected maximum aerobic power (training/race.ts); unset = from the steady power */
+  map?: number;
 }
 
 export interface GameDeps {
@@ -130,7 +135,7 @@ export function createGameState(initialTip = ''): GameState {
   return {
     active: false, finished: false, started: false, paused: true,
     plan: null, mode: 'time', amount: 30, intensity: 'mod', ref: 60, key: '',
-    elapsed: 0, lastTick: 0, startDist: 0, startStrokes: 0, dispDist: 0, warmDist: null, mainDone: false, fitAt: 0,
+    elapsed: 0, lastTick: 0, startDist: 0, startStrokes: 0, dispDist: 0, warmDist: null, mainDone: false, race: null, fitAt: 0,
     score: 0, streak: 0, kcal: 0, segIdx: -1, strokeLog: [], track: [], bestGhost: null,
     pSmooth: 0, sprintAnnounced: -1, phi: 0, driveFrac: 1 / 3, bestCurve: null, lastTrackT: -99, strokeLen: 0,
     cue: { at: 0, key: null, n: {}, goodAt: 0 }, recent: [], test: null, segStats: [],
@@ -154,7 +159,9 @@ export class Game {
     const s = this.s, d = this.d;
     const { mode, amount } = cfg;
     s.mode = mode; s.amount = amount; s.intensity = cfg.intensity; s.ref = cfg.ref;
-    s.plan = makePlan(mode, amount, s.intensity, s.ref);
+    const map = cfg.map ?? cfg.ref / REF_SHARE;
+    s.plan = makePlan(mode, amount, s.intensity, s.ref, map);
+    s.race = mode === 'race' ? { expected: forecast(map, amount).secs, secs: null, said: null } : null;
     s.key = techKey(planKey(mode, amount, s.intensity), mode === 'test' ? undefined : cfg.technique);
     s.test = mode === 'test'
       ? { lowFor: 0, lowStart: null, warned: -1, result: null, failT: null, hadHr: false, hrGap: 0, hrLost: false,
@@ -176,6 +183,7 @@ export class Game {
     const op = this.O();
     d.voice.prefetch([
       ...prefetchTexts(s.plan, ph, !!s.test),
+      ...(s.race ? this.raceTexts() : []),
       ...(s.tech ? techPrefetch(this.m().technique, this.d.style(), s.tech) : []),
       ...(s.opponent.level ? [...op.overtake, ...op.attack, ...op.passed] : []),
     ]);
@@ -195,10 +203,11 @@ export class Game {
    *  end is an estimate from the pace so far, which moves the cool-down in the timeline. */
   private fitDistance() {
     const s = this.s, plan = s.plan!;
-    if (s.mode !== 'dist' || s.warmDist == null || s.mainDone) return;
+    if (!byDistance(s.mode) || s.warmDist == null || s.mainDone) return;
     if (this.metresLeft() <= 0) {
       s.mainDone = true;
       this.moveMainEnd(s.elapsed);
+      if (s.race) this.raceDone();
       return;
     }
     const end = mainEnd(plan);
@@ -218,6 +227,66 @@ export class Game {
     }
     est = Math.max(est, s.elapsed + 2);
     if (Math.abs(est - end) > 10 || end - s.elapsed < 20) this.moveMainEnd(est);
+  }
+  /** Race: seconds since its start, the final time once it is finished, null before the start. */
+  raceClock(): number | null {
+    const s = this.s;
+    if (!s.race || s.warmDist == null) return null;
+    return s.race.secs ?? Math.max(0, s.elapsed - s.plan!.warm);
+  }
+  /** Race: finish time at the average pace so far (null in the first 200 m, which say little). */
+  raceProjection(): number | null {
+    const t = this.raceClock(), d = this.mainDist();
+    return t == null ? null : this.s.race!.secs ?? (d < 200 ? null : (t * this.s.amount) / d);
+  }
+  /** Distance of the best-run boat, null while it is not shown. A race only starts to count after its warm-up, so both
+   *  boats start it side by side. */
+  ghostDist(): number | null {
+    const s = this.s;
+    if (!s.bestGhost) return null;
+    const d = trackDistAt(s.bestGhost.track, s.elapsed);
+    if (!s.race) return d;
+    return s.warmDist == null ? null : s.warmDist + d - trackDistAt(s.bestGhost.track, s.plan!.warm);
+  }
+  private raceTexts(): string[] {
+    const r = this.m().race, seg = this.s.plan!.segs.find((x) => x.name === 'race')!;
+    return [r.soon, r.start(seg.spm, seg.watt), r.half, r.last(finalMetres(this.s.amount)), r.done];
+  }
+  /** Race announcements: shortly before the start, half way, and the last metres, where the upper limit falls. */
+  private raceTick() {
+    const s = this.s, R = s.race!, r = this.m().race;
+    if (s.mainDone) return;
+    const call = (said: NonNullable<typeof R.said>, text: string) => { R.said = said; this.banner(text); this.d.voice.say(text); s.cue.at = this.now(); };
+    if (s.warmDist == null) {
+      if (!R.said && s.elapsed >= s.plan!.warm - 10) call('soon', r.soon);
+      return;
+    }
+    const left = this.metresLeft(), final = finalMetres(s.amount);
+    if (R.said !== 'final' && left <= final) {
+      for (const x of [...s.plan!.segs, ...s.plan!.main!.segs]) if (x.name === 'race') x.open = true;
+      call('final', r.last(final));
+    } else if (s.amount >= 2000 && R.said === 'start' && left <= s.amount / 2) call('half', r.half);
+  }
+  /** Start and finish of a race are exact points of the track: the stored race time is read from it (`raceTime`). */
+  private markTrack(t: number) {
+    const s = this.s;
+    s.track = s.track.filter(([x]) => x < t);
+    s.track.push([+t.toFixed(1), +s.dispDist.toFixed(1)]); s.lastTrackT = s.elapsed;
+  }
+  /** The race starts here: the coach boat, which rows the expected time, lines up next to you. */
+  private raceStart() {
+    const s = this.s, o = s.opponent;
+    s.race!.said = 'start';
+    this.markTrack(s.plan!.warm);
+    o.d = s.dispDist; o.offset = s.dispDist - coachDistAt(s.plan!, s.elapsed); o.lead = null;
+  }
+  private raceDone() {
+    const s = this.s;
+    s.race!.secs = s.elapsed - s.plan!.warm;
+    this.markTrack(s.elapsed);
+    this.banner(this.m().race.finish(fmtTime(s.race!.secs)));
+    this.d.voice.say(this.m().race.done);
+    s.cue.at = this.now();
   }
   private moveMainEnd(at: number) {
     const s = this.s, plan = s.plan!;
@@ -346,8 +415,9 @@ export class Game {
     const extra = Math.min(1.2, (t - dev.lastDistAt) / 1000) * speedFromPower(p);
     const est = this.dist() + (activeRowing ? extra : 0);
     if (est > s.dispDist) s.dispDist += (est - s.dispDist) * Math.min(1, dt * 3);
-    if (s.warmDist == null && s.started && s.elapsed >= plan.warm) s.warmDist = s.dispDist;
+    if (s.warmDist == null && s.started && s.elapsed >= plan.warm) { s.warmDist = s.dispDist; if (s.race) this.raceStart(); }
     if (s.started) this.fitDistance();
+    if (s.race && s.started && !s.paused) this.raceTick();
     if (s.started && s.elapsed - s.lastTrackT >= 2) { s.track.push([+s.elapsed.toFixed(1), +s.dispDist.toFixed(1)]); s.lastTrackT = s.elapsed; }
     // rowing motion for the animation
     // in step with the person on the machine: anchored to the last stroke report (ui/strokeSync.ts)
@@ -359,7 +429,9 @@ export class Game {
 
     // technique drills: start/end before the segment change, so the drill intro replaces the segment announcement
     const pt = this.planTime(), si = segAt(plan, pt);
-    if (s.tech && s.started && !s.paused) { this.repickByNeed(pt); this.techEvents(techTick(s.tech, pt)); }
+    // the cool-down drill waits until the end of a race has been announced
+    const raceOver = s.race?.secs != null && s.elapsed < plan.warm + s.race.secs + 8;
+    if (s.tech && s.started && !s.paused && !raceOver) { this.repickByNeed(pt); this.techEvents(techTick(s.tech, pt)); }
     // segment change
     if (s.started && si !== s.segIdx) { s.segIdx = si; this.onSegment(si); }
     const seg = plan.segs[si];
@@ -472,7 +544,8 @@ export class Game {
    *  unreachable number only means pulling harder and harder. (The steady power itself stays; the result suggests it.) */
   private easeTargets(i: number) {
     const s = this.s, plan = s.plan!, prev = plan.segs[i - 1], st = s.segStats[i - 1];
-    if (s.test || !prev || !st || (prev.kind !== 'base' && prev.kind !== 'work') || st.strokes < EASE_STROKES) return;
+    // in a race only its own quarters count, not the easy rowing before the start
+    if (s.test || (s.race && prev?.name !== 'race') || !prev || !st || (prev.kind !== 'base' && prev.kind !== 'work') || st.strokes < EASE_STROKES) return;
     const share = st.pSum / st.strokes / prev.watt;
     if (share >= 0.9) return;
     const f = Math.max(EASE_MIN, share + 0.03), from = plan.segs[i].start - 0.5;
@@ -497,6 +570,8 @@ export class Game {
     }
     // steady rowing goes on at the same rate: nothing to announce, the watts change by a few
     if (samePhase(prev, seg)) return;
+    // announced together with the race time
+    if (s.race?.secs != null && prev?.name === 'race') return;
     this.announce(seg);
   }
   announce(seg: Segment) {
@@ -505,7 +580,7 @@ export class Game {
     this.banner(byRate(seg) ? `${label} · ${seg.watt} W` : this.m().game.segment(label, seg.watt, seg.spm));
     // a drill is being announced: the new targets show on screen, the explanation is not cut off
     if (previewLeft(this.s.tech, this.planTime())) return;
-    this.d.voice.say(this.P().seg(seg));
+    this.d.voice.say(seg.name === 'race' ? this.m().race.start(seg.spm, seg.watt) : this.P().seg(seg));
     this.s.cue.at = this.now();
   }
 
@@ -597,6 +672,8 @@ export class Game {
       aborted = false;
       Object.assign(T.result, testHr(s.plan!, T.failT ?? s.elapsed, T.result.ftp, s.strokeLog));
     }
+    // a finished race counts even when the cool-down is cut short
+    if (s.race?.secs != null) aborted = false;
     this.d.voice.say(T?.hrLost ? this.m().game.testHrLost
       : T?.result && T.failT == null ? P.testEnd(T.result.map) : aborted ? P.aborted() : P.finish());
     this.d.onFinish(aborted);

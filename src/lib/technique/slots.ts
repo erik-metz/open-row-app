@@ -63,6 +63,8 @@ export function planSlots(plan: Plan, t: Pick<TechniqueSettings, 'on' | 'freq' |
   // step test: only the build-up warm-up (its cool-down is added when the test ends)
   const isTest = !!plan.test || plan.intensity === 'test';
   if (isTest) t = { ...t, on: false };
+  // a race has no drills either, only the build-up warm-up and its reverse in the cool-down
+  if (plan.intensity === 'race') t = { ...t, on: false };
   const segs = plan.segs;
   const slots: TechSlot[] = [];
   const sprints = segs.filter(isSprint);
@@ -147,7 +149,8 @@ export function planSlots(plan: Plan, t: Pick<TechniqueSettings, 'on' | 'freq' |
   }
 
   if (t.warmup && plan.warm > 0) {
-    slots.unshift({ start: 0, dur: plan.warm, phase: 'warm', seg: 0, steps: warmupSteps(t.warmupLen) });
+    const dur = segs.filter((s) => s.kind === 'warm').reduce((n, s) => n + s.dur, 0);
+    slots.unshift({ start: 0, dur, phase: 'warm', seg: 0, steps: warmupSteps(t.warmupLen) });
     if (isTest) return slots;
     const cool = cooldownSteps(t.warmupLen);
     const start = coolStart(plan, cool);

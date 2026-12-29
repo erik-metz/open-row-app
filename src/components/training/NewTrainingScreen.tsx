@@ -11,6 +11,7 @@ import { useI18n } from "@/lib/i18n/useI18n";
 import { dev, game } from "@/lib/session";
 import { frameHooks } from "@/lib/uiPrefs";
 import { drillTargets } from "@/lib/technique/engine";
+import { byDistance } from "@/lib/training/plan";
 import { saveSettings, settings } from "@/lib/training/settings";
 import { focusView, segmentInfo, StrokeLatch } from "@/lib/ui/viewModel";
 import { cssVars, viewScale, VIEW_DISTANCES, type ViewDistance } from "@/lib/ui/viewStyle";
@@ -59,7 +60,7 @@ export default function NewTrainingScreen() {
       if (!s.plan) return;
       const { m, fmt } = i18n.get();
       const pt = game.planTime();
-      const info = segmentInfo(s.plan, pt, s.mode === "dist" && !s.mainDone ? game.metresLeft() : null);
+      const info = segmentInfo(s.plan, pt, byDistance(s.mode) && !s.mainDone ? game.metresLeft() : null);
       const drill = s.tech?.active ?? null;
       const tg = drillTargets(info.seg, drill);
       const rowing = now() - dev.lastActivity < 6000;
@@ -120,8 +121,8 @@ function TimeTiles({ register }: { register: Register }) {
   const latch = useRef(new StrokeLatch(0));
   useEffect(() => register((f) => {
     const s = f.s;
-    setText(time.current, fmtTime(s.mode === "time" ? Math.max(0, s.plan!.total - s.elapsed) : s.elapsed));
-    latch.current.update(f.stroke, f.t, () => (s.mode === "dist" ? game.metresLeft() : s.dispDist));
+    setText(time.current, fmtTime(s.mode === "time" ? Math.max(0, s.plan!.total - s.elapsed) : game.raceClock() ?? s.elapsed));
+    latch.current.update(f.stroke, f.t, () => (byDistance(s.mode) ? game.metresLeft() : s.dispDist));
     const d = latch.current.value;
     // number large, unit small behind it (never on a line of its own)
     const text = f.fmt.dist(d), sp = text.lastIndexOf(" ");
@@ -131,7 +132,7 @@ function TimeTiles({ register }: { register: Register }) {
   return (
     <div className="nv-panel nv-tiles">
       <div><div className="nv-tile-num" ref={time}>0:00</div><div className="nv-label">{g.mode === "time" ? T.remaining : T.time}</div></div>
-      <div><div className="nv-tile-num"><span ref={dist}>0</span><span className="nv-unit" ref={unit}>m</span></div><div className="nv-label">{g.mode === "dist" ? T.remaining : T.distance}</div></div>
+      <div><div className="nv-tile-num"><span ref={dist}>0</span><span className="nv-unit" ref={unit}>m</span></div><div className="nv-label">{byDistance(g.mode) ? T.remaining : T.distance}</div></div>
     </div>
   );
 }

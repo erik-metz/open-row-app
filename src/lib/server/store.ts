@@ -41,6 +41,8 @@ export interface AppStore {
   deleteWorkout(userId: string, clientId: string): Promise<boolean>;
   /** Finished workouts with this plan key, newest first. */
   workoutsByKey(userId: string, key: string): Promise<WorkoutRow[]>;
+  /** Finished workouts with their track since `since` (newest first), optionally only one plan key. */
+  tracks(userId: string, q: { since?: Date; key?: string }): Promise<{ row: WorkoutRow; track: [number, number][] }[]>;
   setBest(userId: string, key: string, w: WorkoutRow | null): Promise<void>;
   listBests(userId: string): Promise<BestData[]>;
 

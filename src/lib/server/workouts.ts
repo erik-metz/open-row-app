@@ -1,6 +1,7 @@
 /** Workout logic of the API on top of an `AppStore`: checkpoints, finishing, personal bests and the
  *  idempotent import of the browser's local history. */
 import { pickBest } from '@/lib/training/best';
+import { evidence, EVIDENCE_DAYS, isRaceKey, raceMetres, raceTime, type Evidence } from '@/lib/training/race';
 import type { ImportPayload, WorkoutPayload } from '@/lib/account/schemas';
 import { testRow, workoutWrite, type WorkoutRow } from '@/lib/account/workoutRow';
 import type { AppStore } from './store';
@@ -9,8 +10,22 @@ const candidate = (w: WorkoutRow) => ({ key: w.key, complete: w.complete, secs: 
 
 /** Recompute the personal best for one plan key from the user's finished workouts. */
 export async function updateBest(store: AppStore, userId: string, key: string): Promise<void> {
+  if (isRaceKey(key)) {
+    // the race time is inside the track, the stored duration includes warm-up and cool-down
+    const races = await store.tracks(userId, { key });
+    const best = pickBest(key, races, (r) => ({ ...candidate(r.row), secs: raceTime(r.track, raceMetres(key)) ?? Infinity }));
+    await store.setBest(userId, key, best?.row ?? null);
+    return;
+  }
   const runs = await store.workoutsByKey(userId, key);
   await store.setBest(userId, key, pickBest(key, runs, candidate));
+}
+
+/** Recent workouts and step tests, evaluated for the expected race times. */
+export async function loadEvidence(store: AppStore, userId: string, now = Date.now()): Promise<Evidence> {
+  const [runs, tests] = await Promise.all([store.tracks(userId, { since: new Date(now - EVIDENCE_DAYS * 86_400_000) }), store.listTests(userId)]);
+  return evidence(runs.map(({ row, track }) => ({ key: row.key, complete: row.complete, date: (row.endedAt ?? row.startedAt).toISOString(), track })),
+    tests.map((t) => ({ map: t.map, date: t.date.toISOString() })), now);
 }
 
 /** Checkpoint (`finish` = false) or final upload. A late checkpoint never overwrites a finished workout. */

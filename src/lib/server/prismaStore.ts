@@ -112,6 +112,13 @@ export function prismaStore(db: PrismaClient): AppStore {
       const ws = await db.workout.findMany({ where: { userId, key, status: "finished" }, orderBy: { startedAt: "desc" } });
       return ws.map(toRow);
     },
+    async tracks(userId, { since, key }) {
+      const ws = await db.workout.findMany({
+        where: { userId, status: "finished", ...(key ? { key } : {}), ...(since ? { startedAt: { gte: since } } : {}) },
+        orderBy: { startedAt: "desc" }, take: 100, include: { series: { select: { t: true, dist: true } } },
+      });
+      return ws.map((w) => ({ row: toRow(w), track: w.series ? w.series.t.map((t, i) => [t, w.series!.dist[i] ?? 0] as [number, number]) : [] }));
+    },
     async setBest(userId, key, w) {
       if (!w) { await db.personalBest.deleteMany({ where: { userId, key } }); return; }
       const saved = await db.workout.findUnique({ where: { userId_clientId: { userId, clientId: w.clientId } }, select: { id: true } });

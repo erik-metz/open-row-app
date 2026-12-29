@@ -44,7 +44,7 @@ export function pickCoachHint(recent: RecentStroke[], seg: Segment, cue: CueStat
   else if (count((x) => x.sz === 'high') >= 4) { key = 'sHigh'; text = pick(key, easy ? [coach.easy.sHigh(seg)] : ph.sHigh(seg)); }
   else if (count((x) => x.pz === 'high') >= 4) { key = 'pHigh'; text = pick(key, easy ? [coach.easy.pHigh(seg)] : ph.pHigh(seg)); }
   // 2. technique (not while going flat out)
-  if (!key && !NO_TECHNIQUE.includes(seg.kind)) {
+  if (!key && !NO_TECHNIQUE.includes(seg.kind) && seg.name !== 'race') {
     const cnt: Partial<Record<IssueKey, number>> = {};
     r.forEach((x) => { (x.issues || []).forEach((k) => (cnt[k] = (cnt[k] || 0) + 1)); if (x.rushed) cnt.rushed = (cnt.rushed || 0) + 1; });
     const powerOk = r.filter((x) => x.pz !== 'low').length >= 4;

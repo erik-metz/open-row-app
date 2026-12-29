@@ -9,7 +9,7 @@ import type { Experience, Frequency, RowerType, SelectMode, WarmupLength } from 
 import type { OpponentLines } from '../../training/opponent';
 
 const segName: Record<SegName, string> = {
-  warm: 'Warm-up', base: 'Steady', build: 'Build-up', sprint: 'Sprint', work: 'Work', rest: 'Recovery', cool: 'Cool-down', ramp: 'Ramp-up', step: 'Step',
+  warm: 'Warm-up', base: 'Steady', build: 'Build-up', sprint: 'Sprint', work: 'Work', rest: 'Recovery', cool: 'Cool-down', ramp: 'Ramp-up', step: 'Step', race: 'Race',
 };
 
 const issues: CoachTexts['issues'] = {
@@ -376,6 +376,7 @@ const en = {
     modes: {
       time: { name: 'Time', text: 'Row for a set time' },
       dist: { name: 'Distance', text: 'Row a set distance' },
+      race: { name: 'Race', text: 'A race distance at full effort' },
       test: { name: 'Fitness test', text: 'Measure your maximum power' },
     },
     custom: 'Custom',
@@ -419,6 +420,29 @@ const en = {
   intensity,
   segName,
   planLabel: { test: 'Fitness test', minutes: (n: number) => `${n} min` },
+  /** races (training/race.ts): announcements, start page, live display, expected times */
+  race: {
+    label: (dist: string) => `Race · ${dist}`,
+    soon: 'The race starts in 10 seconds.',
+    start: (spm: number, watt: number) => `The race is on! Stroke rate ${spm}. ${watt} watts. Find your rhythm and do not start too fast.`,
+    half: 'Half way. Stay in your rhythm.',
+    last: (n: number) => `The last ${n} metres! Give everything you have left!`,
+    done: 'Finished! What a race. Now row easy and get your breath back.',
+    finish: (time: string) => `Finish: ${time}`,
+    live: (time: string, km: string) => `Finish in ${time} · ${km} /km`,
+    perKm: '/km',
+    hint: '10 minutes of warm-up at 18 to 20 strokes/min, then the distance without a break at the power you can just hold to the end. 2,000 m is the classic indoor-rowing distance. The coach boat rows your expected time.',
+    expected: 'Expected time',
+    pace: 'Pace',
+    time: 'Race time',
+    title: 'Expected race times',
+    best: 'Best',
+    basedOn: (list: string) => `Based on: ${list}. The more you row, the more accurate it gets; a race counts most.`,
+    basis: { test: 'last fitness test', race: 'last race', training: 'your strongest workout' },
+    faster: (t: string) => `${t} faster than expected`,
+    slower: (t: string) => `${t} slower than expected`,
+    asExpected: 'exactly as expected',
+  },
   history: {
     title: 'Recent workouts', date: 'Date', workout: 'Workout', time: 'Time', distance: 'Distance', avgW: 'Avg W', technique: 'Technique', points: 'Points',
     aborted: ' (stopped)',

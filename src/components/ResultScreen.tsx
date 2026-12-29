@@ -48,6 +48,8 @@ export default function ResultScreen({ result, onAgain }: { result: RunResult; o
     : cmp.kind === "time" ? (cmp.delta > 0 ? R.compare.faster : R.compare.slower)(fmtTime(Math.abs(cmp.delta)))
       : (cmp.delta > 0 ? R.compare.further : R.compare.shorter)(fmt.dist(Math.abs(cmp.delta)));
 
+  const early = result.race ? Math.round(result.race.expected - result.race.secs) : 0;
+
   return (
     <section id="result">
       <header className="card rs-hero">
@@ -61,6 +63,11 @@ export default function ResultScreen({ result, onAgain }: { result: RunResult; o
             <div key={l}><div className="rs-v" data-tone={tone}>{v}</div><div className="rs-l">{l}</div></div>
           ))}
         </div>
+        {result.race && (
+          <p className="rs-compare" id="result-race" data-tone={early >= 0 ? "ok" : "off"}>
+            {fmtTime(result.race.perKm)} {m.race.perKm} · {early === 0 ? m.race.asExpected : (early > 0 ? m.race.faster : m.race.slower)(fmtTime(Math.abs(early)))}
+          </p>
+        )}
         {cmpText && <p className="rs-compare" data-tone={cmp!.delta >= 0 ? "ok" : "off"}>{cmpText}</p>}
       </header>
 

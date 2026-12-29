@@ -11,6 +11,7 @@ import { runLabel } from "@/lib/training/labels";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { TestTrend } from "../ZoneTable";
 import { useAccount } from "../account/useAccount";
+import RaceTimes from "../RaceTimes";
 import WorkoutView from "./WorkoutView";
 import LineChart from "./LineChart";
 
@@ -76,6 +77,7 @@ export default function HistoryPage() {
       ) : (
         <>
           <Totals workouts={data.workouts} />
+          <div className="card" id="race-times"><h2>{m.race.title}</h2><RaceTimes /></div>
           <WorkoutList workouts={data.workouts} onOpen={setSelected} onDelete={(ids) => remove("runs", ids)} />
           <TestsCard tests={data.tests} onDelete={(id) => remove("tests", [id])} />
         </>
