@@ -102,3 +102,36 @@ export function bestWorstCurve(rows: unknown[][]): { best: ScoredCurve; worst: S
   }
   return best && worst ? { best, worst } : null;
 }
+
+/** The last `count` weeks or months up to `now`, oldest first; periods without a workout are in it with zeros. */
+export function recentPeriods(list: Parameters<typeof periodTotals>[0], by: Period, count: number, now = new Date()): PeriodTotal[] {
+  const totals = new Map(periodTotals(list, by).map((t) => [t.start, t]));
+  const cur = periodStart(now, by);
+  return Array.from({ length: count }, (_, i) => {
+    const back = count - 1 - i;
+    const start = (by === 'month' ? new Date(cur.getFullYear(), cur.getMonth() - back, 1)
+      : new Date(cur.getFullYear(), cur.getMonth(), cur.getDate() - 7 * back)).toISOString();
+    return totals.get(start) ?? { start, workouts: 0, secs: 0, dist: 0, kcal: 0 };
+  });
+}
+
+/** Round upper end of an axis that starts at 0: 1, 2, 4, 5, 6, 8 × 10ⁿ units, so that its half is round too. */
+export function niceMax(v: number, unit = 1): number {
+  const x = v / unit;
+  if (!(x > 0)) return unit;
+  const p = 10 ** Math.floor(Math.log10(x));
+  return [1, 2, 4, 5, 6, 8, 10].find((k) => k * p >= x - 1e-9)! * p * unit;
+}
+
+export type TrendMetric = 'avgWatts' | 'avgSpm' | 'avgHr' | 'quality';
+export interface TrendPoint { id: string; t: number; v: number; avg: number }
+/** A workout shorter than this says little about the form. */
+const TREND_MIN_SEC = 180;
+
+/** One value per finished workout, oldest first, with the average of the last five up to it. */
+export function trendPoints(list: Pick<WorkoutSummary, 'id' | 'startedAt' | 'status' | 'durationS' | TrendMetric>[], metric: TrendMetric): TrendPoint[] {
+  const pts = list.filter((w) => w.status === 'finished' && w.durationS >= TREND_MIN_SEC && (w[metric] ?? 0) > 0)
+    .map((w) => ({ id: w.id, t: Date.parse(w.startedAt), v: w[metric]!, avg: 0 })).sort((a, b) => a.t - b.t);
+  pts.forEach((p, i) => { const last = pts.slice(Math.max(0, i - 4), i + 1); p.avg = last.reduce((s, x) => s + x.v, 0) / last.length; });
+  return pts;
+}
