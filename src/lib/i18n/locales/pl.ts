@@ -105,10 +105,10 @@ const coach: CoachTexts = {
   },
 };
 
-const intensity: Record<Intensity, { name: string; text: string }> = {
-  easy: { name: 'Lekko', text: 'Swobodnie, spokojny rytm, kilka krótkich przyspieszeń' },
-  mod: { name: 'Umiarkowanie', text: 'Równe tempo ciągłe z regularnymi 60-sekundowymi sprintami' },
-  hard: { name: 'Mocno', text: 'Odcinki powyżej mocy bazowej i mocne sprinty' },
+const intensity: Record<Intensity, { name: string; text: string; steady: string }> = {
+  easy: { name: 'Lekko', text: 'Swobodnie, spokojny rytm, kilka krótkich przyspieszeń', steady: 'Swobodnie, spokojny i równy rytm' },
+  mod: { name: 'Umiarkowanie', text: 'Równe tempo ciągłe z regularnymi 60-sekundowymi sprintami', steady: 'Równe tempo ciągłe z łagodnymi zmianami tempa wiosłowania' },
+  hard: { name: 'Mocno', text: 'Odcinki powyżej mocy bazowej i mocne sprinty', steady: 'Odcinki powyżej mocy bazowej, między nimi równe wiosłowanie' },
 };
 
 const metroModes: Record<MetroMode, string> = { off: 'Wył.', click: 'Klik', stroke: '„Ciągnij!”', andStroke: '„I – ciągnij!”' };
@@ -390,6 +390,10 @@ const pl: Messages = {
     phases: (warm: string, cool: string) => `w tym ${warm} rozgrzewki · ${cool} schłodzenia`,
     coachBoat: 'Łódź trenera',
     sprints: (n: number, secs: number) => `${n} × ${secs} s`,
+    includeSprints: 'Dodaj sprinty',
+    includeSprintsHint: 'Co pewien czas szybsza minuta. Wyłączone: zamiast tego równe wiosłowanie.',
+    includeDrillsHint: 'Minutowe ćwiczenia w spokojnych fazach. Jak często i które: w Opcjach, Technika.',
+    noSprints: ' · bez sprintów',
     target: 'Główny cel',
     best: (time: string, dist: string) => `Rekord: ${time} · ${dist} – fioletowa łódź go powtarza.`,
     /** fitness test: key numbers, how it works, safety note */

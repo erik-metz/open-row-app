@@ -3,7 +3,7 @@
  *  main target, personal best). For the fitness test: its steps, how it works, the safety note and the trend. */
 import { fmtPace, fmtTime } from "@/lib/format";
 import { useI18n } from "@/lib/i18n/useI18n";
-import { makePlan, planKey, type Plan } from "@/lib/training/plan";
+import { makePlan, planKey, type Plan, type SegKind } from "@/lib/training/plan";
 import { bestRun, tests } from "@/lib/training/history";
 import { settings } from "@/lib/training/settings";
 import { planSlots } from "@/lib/technique/slots";
@@ -30,7 +30,8 @@ export default function PlanPreview() {
   useAccount(); // the expected race power comes from the account
   const isTest = settings.mode === "test", isRace = settings.mode === "race";
   const map = isRace ? raceCapacity().map : undefined;
-  const plan = makePlan(settings.mode, settings.amount, settings.intensity, settings.ref, map);
+  const plan = makePlan(settings.mode, settings.amount, settings.intensity, settings.ref, map, settings.sprints);
+  const has = (...kinds: SegKind[]) => plan.segs.some((s) => kinds.includes(s.kind));
   const slots = isTest ? [] : planSlots(plan, settings.technique);
 
   return (
@@ -47,8 +48,8 @@ export default function PlanPreview() {
           <>
             <span><i style={{ background: "var(--warm)" }} />{m.segName.warm}</span>
             <span><i style={{ background: "var(--base)" }} />{m.segName.base}</span>
-            <span><i style={{ background: "var(--sprint)" }} />{isRace ? m.segName.race : m.setup.legendWork}</span>
-            <span><i style={{ background: "var(--rest)" }} />{m.segName.rest}</span>
+            {has("sprint", "work") && <span><i style={{ background: "var(--sprint)" }} />{isRace ? m.segName.race : has("sprint") ? m.setup.legendWork : m.segName.work}</span>}
+            {has("rest") && <span><i style={{ background: "var(--rest)" }} />{m.segName.rest}</span>}
             <span><i style={{ background: "var(--cool)" }} />{m.segName.cool}</span>
             {slots.length > 0 && <span><i className="tech" />{m.technique.ui.legend}</span>}
           </>
@@ -65,7 +66,7 @@ function PlanStats({ plan }: { plan: Plan }) {
   const S = m.start;
   const main = plan.segs.find((s) => s.kind === "base" || s.kind === "work");
   const sprint = plan.segs.find((s) => s.kind === "sprint");
-  const best = settings.best ? bestRun(techKey(planKey(settings.mode, settings.amount, settings.intensity), settings.technique)) : null;
+  const best = settings.best ? bestRun(techKey(planKey(settings.mode, settings.amount, settings.intensity, settings.sprints), settings.technique)) : null;
   return (
     <>
       <div className="st-stats" id="plan-text">

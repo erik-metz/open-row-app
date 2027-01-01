@@ -1,13 +1,13 @@
 "use client";
 /** Step 2: workout mode as large cards, the amount as chips (or a custom value), intensity as a segmented control,
- *  and the plan preview. */
+ *  switches for sprints and technique drills, and the plan preview. */
 import { clamp } from "@/lib/format";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { AMOUNTS, type Intensity, type Mode } from "@/lib/training/plan";
 import { settings, type Settings } from "@/lib/training/settings";
 import { IconBolt, IconClock, IconFlag, IconTrophy } from "./icons";
 import PlanPreview from "./PlanPreview";
-import { onEnter, Segmented, Step } from "./ui";
+import { onEnter, Segmented, Step, Toggle } from "./ui";
 
 const MODES: { mode: Mode; icon: React.ReactNode }[] = [
   { mode: "time", icon: <IconClock /> },
@@ -72,8 +72,16 @@ export default function WorkoutStep({ n, update }: { n: number; update: (patch: 
               <Segmented id="intens-row" label={S.intensity} value={settings.intensity}
                 options={INTENSITIES.map((k) => ({ value: k, label: m.intensity[k].name }))}
                 onChange={(k) => update({ intensity: k })} />
-              <p className="st-hint">{m.intensity[settings.intensity].text}</p>
+              <p className="st-hint">{m.intensity[settings.intensity][settings.sprints ? "text" : "steady"]}</p>
             </div>}
+          </div>
+        )}
+
+        {(settings.mode === "time" || settings.mode === "dist") && (
+          <div className="st-grid2" id="workout-parts">
+            <Toggle id="workout-sprints" checked={settings.sprints} onChange={(sprints) => update({ sprints })} hint={S.includeSprintsHint}>{S.includeSprints}</Toggle>
+            <Toggle id="workout-drills" checked={settings.technique.on} hint={S.includeDrillsHint}
+              onChange={(on) => update({ technique: { ...settings.technique, on } })}>{m.technique.ui.include}</Toggle>
           </div>
         )}
 

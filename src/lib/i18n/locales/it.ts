@@ -99,10 +99,10 @@ const coach: CoachTexts = {
   },
 };
 
-const intensity: Record<Intensity, { name: string; text: string }> = {
-  easy: { name: 'Tranquillo', text: 'Rilassato, ritmo calmo, qualche breve progressione' },
-  mod: { name: 'Moderato', text: 'Ritmo costante con sprint regolari di 60 s' },
-  hard: { name: 'Intenso', text: 'Intervalli sopra la tua potenza di base e sprint duri' },
+const intensity: Record<Intensity, { name: string; text: string; steady: string }> = {
+  easy: { name: 'Tranquillo', text: 'Rilassato, ritmo calmo, qualche breve progressione', steady: 'Rilassato, ritmo calmo e uniforme' },
+  mod: { name: 'Moderato', text: 'Ritmo costante con sprint regolari di 60 s', steady: 'Ritmo costante con lievi variazioni di cadenza' },
+  hard: { name: 'Intenso', text: 'Intervalli sopra la tua potenza di base e sprint duri', steady: 'Intervalli sopra la tua potenza di base con ritmo costante nel mezzo' },
 };
 
 const metroModes: Record<MetroMode, string> = { off: 'Spento', click: 'Clic', stroke: '«Tira!»', andStroke: '«E… tira!»' };
@@ -384,6 +384,10 @@ const it: Messages = {
     phases: (warm: string, cool: string) => `incl. ${warm} di riscaldamento · ${cool} di defaticamento`,
     coachBoat: 'Barca del coach',
     sprints: (n: number, secs: number) => `${n} × ${secs} s`,
+    includeSprints: 'Includi sprint',
+    includeSprintsHint: 'Un minuto più veloce a intervalli regolari. Disattivato: ritmo costante al loro posto.',
+    includeDrillsHint: 'Esercizi di un minuto nelle fasi tranquille. Frequenza e scelta: in Opzioni, Tecnica.',
+    noSprints: ' · senza sprint',
     target: 'Obiettivo principale',
     best: (time: string, dist: string) => `Record personale: ${time} · ${dist} – la barca viola lo ripete.`,
     /** fitness test: key numbers, how it works, safety note */

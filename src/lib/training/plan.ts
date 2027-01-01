@@ -72,6 +72,8 @@ interface IntensityDef {
   block: BlockDef[];
   /** rows the time before the first full block, repeated and cut to length */
   fill: BlockDef[];
+  /** the block with sprints switched off: steady rowing in place of each sprint and the recovery after it */
+  noSprints: BlockDef[];
 }
 
 /** Average load of the moderate main part as a share of the steady power (prototype: 0.95). */
@@ -87,14 +89,19 @@ export const MOD_BASE = 0.85;
  *  (20 → 22 → 26 strokes/min, then a minute easy). */
 export const INTENSITY: Record<Intensity, IntensityDef> = {
   easy: { warm: [[0.4, 18], [0.5, 18], [0.58, 18]], ramp: [[0.62, 18], [0.7, 19]], cool: [[0.5, 18], [0.4, 18]],
-    block: [['base', 'base', 240, 0.75, 20], ['sprint', 'build', 60, 0.95, 23]], fill: [['base', 'base', 240, 0.75, 20]] },
+    block: [['base', 'base', 240, 0.75, 20], ['sprint', 'build', 60, 0.95, 23]], fill: [['base', 'base', 240, 0.75, 20]],
+    noSprints: [['base', 'base', 240, 0.75, 20]] },
   mod: { warm: [[0.4, 18], [0.5, 18], [0.6, 18]], ramp: [[0.66, 18], [0.74, 20]], cool: [[0.5, 18], [0.4, 18]],
     block: [['base', 'base', 180, 0.78, 20], ['base', 'base', 120, 0.86, 22], ['sprint', 'sprint', 60, 1.2, 26], ['rest', 'rest', 60, 0.65, 20]],
-    fill: [['base', 'base', 180, 0.78, 20], ['base', 'base', 120, 0.86, 22]] },
+    fill: [['base', 'base', 180, 0.78, 20], ['base', 'base', 120, 0.86, 22]],
+    noSprints: [['base', 'base', 180, 0.78, 20], ['base', 'base', 120, 0.86, 22]] },
   hard: { warm: [[0.45, 18], [0.55, 18], [0.65, 19]], ramp: [[0.74, 20], [0.85, 22]], cool: [[0.55, 18], [0.4, 18]],
     block: [['work', 'work', 180, 1.15, 25], ['rest', 'rest', 60, 0.65, 20], ['sprint', 'sprint', 60, 1.5, 29], ['rest', 'rest', 120, 0.65, 20]],
-    fill: [['base', 'base', 180, 0.85, 22]] },
+    fill: [['base', 'base', 180, 0.85, 22]],
+    noSprints: [['work', 'work', 180, 1.15, 25], ['rest', 'rest', 60, 0.65, 20], ['base', 'base', 180, 0.85, 22]] },
 };
+const intensityDef = (intensity: Intensity, sprints: boolean): IntensityDef =>
+  sprints ? INTENSITY[intensity] : { ...INTENSITY[intensity], block: INTENSITY[intensity].noSprints };
 
 /** Warm-up before the main part: 12 % of it in whole minutes, 3–7 min. */
 export const warmupSec = (mainSec: number) => clamp(Math.round((mainSec * 0.12) / 60) * 60, 180, 420);
@@ -146,8 +153,8 @@ function mainSegs(mainSec: number, cfg: IntensityDef, length = mainSec): Segment
 }
 
 /** Plan around a main part of `mainSec`, without target watts (finalizePlan adds them). */
-export function buildPlan(mainSec: number, intensity: Intensity, around = mainSec, warm = warmupSec(around), cool = cooldownSec(around)): Plan {
-  const cfg = INTENSITY[intensity];
+export function buildPlan(mainSec: number, intensity: Intensity, around = mainSec, warm = warmupSec(around), cool = cooldownSec(around), sprints = true): Plan {
+  const cfg = intensityDef(intensity, sprints);
   const S = Math.max(60, Math.round(mainSec));
   const plan: Plan = {
     segs: [
@@ -260,22 +267,24 @@ function mainEndAt(plan: Plan, amount: number, ref: number): number {
   return end;
 }
 
-/** `map`: maximum aerobic power to expect in a race (training/race.ts), by default the one the steady power implies. */
-export function makePlan(mode: Mode, amount: number, intensity: Intensity, ref: number, map = ref / REF_SHARE): Plan {
+/** `map`: maximum aerobic power to expect in a race (training/race.ts), by default the one the steady power implies.
+ *  `sprints`: off = steady rowing instead (time and distance workouts). */
+export function makePlan(mode: Mode, amount: number, intensity: Intensity, ref: number, map = ref / REF_SHARE, sprints = true): Plan {
   if (mode === 'test') return makeTestPlan(ref);
   if (mode === 'race') return makeRacePlan(amount, ref, map);
   if (mode === 'time') {
     const total = amount * 60, warm = within(warmupSec(total), total, 0.2), cool = within(cooldownSec(total), total, 0.15);
-    return finalizePlan(buildPlan(total - warm - cool, intensity, total, warm, cool), ref);
+    return finalizePlan(buildPlan(total - warm - cool, intensity, total, warm, cool, sprints), ref);
   }
   // distance: a main part in which the coach boat covers exactly the distance. The warm-up and cool-down only depend on
   // the distance (at 2:30 /500 m), so that two runs of the same distance can be compared.
-  const cfg = INTENSITY[intensity], around = amount * 0.3;
+  const cfg = intensityDef(intensity, sprints), around = amount * 0.3;
+  const build = (sec: number) => finalizePlan(buildPlan(sec, intensity, around, undefined, undefined, sprints), ref);
   const covered = (p: Plan) => coachDistAt(p, mainEnd(p)) - coachDistAt(p, p.warm);
-  let S = amount / speedFromPower(ref * 0.85), plan = finalizePlan(buildPlan(S, intensity, around), ref);
+  let S = amount / speedFromPower(ref * 0.85), plan = build(S);
   for (let i = 0; i < 5; i++) {
     S = S * (amount / covered(plan));
-    plan = finalizePlan(buildPlan(S, intensity, around), ref);
+    plan = build(S);
   }
   // segments for slower rowers too: the distance decides when the main part ends (Game.fitDistance)
   const len = Math.round(S);
@@ -300,5 +309,6 @@ export const segAt = (plan: Plan, t: number) => {
 
 export const AMOUNTS: Record<Exclude<Mode, 'test'>, number[]> = { time: [15, 20, 30, 45, 60], dist: [1000, 2000, 5000, 10000], race: [1000, 2000, 5000, 10000] };
 /** Key for personal bests / the ghost boat (also stored in the history). `net`: the distance is the main part, without
- *  the warm-up and cool-down (since 2026-12-23), so older runs are not compared with it. */
-export const planKey = (mode: Mode, amount: number, int: Intensity) => (mode === 'test' ? 'test' : mode === 'race' ? `race|${amount}` : `${mode}|${amount}|${int}${mode === 'dist' ? '|net' : ''}`);
+ *  the warm-up and cool-down (since 2026-12-23), so older runs are not compared with it. `steady`: without sprints, which is
+ *  another workout. */
+export const planKey = (mode: Mode, amount: number, int: Intensity, sprints = true) => (mode === 'test' ? 'test' : mode === 'race' ? `race|${amount}` : `${mode}|${amount}|${int}${mode === 'dist' ? '|net' : ''}${sprints ? '' : '|steady'}`);

@@ -99,10 +99,10 @@ const coach: CoachTexts = {
   },
 };
 
-const intensity: Record<Intensity, { name: string; text: string }> = {
-  easy: { name: 'ゆったり', text: 'リラックスした穏やかなリズム、短いビルドアップを数回' },
-  mod: { name: 'ふつう', text: '一定ペースに、定期的な 60 秒スプリント' },
-  hard: { name: 'ハード', text: '基準パワーを超えるインターバルと激しいスプリント' },
+const intensity: Record<Intensity, { name: string; text: string; steady: string }> = {
+  easy: { name: 'ゆったり', text: 'リラックスした穏やかなリズム、短いビルドアップを数回', steady: 'リラックスした穏やかで一定のリズム' },
+  mod: { name: 'ふつう', text: '一定ペースに、定期的な 60 秒スプリント', steady: '一定ペースで、レートをゆるやかに変化' },
+  hard: { name: 'ハード', text: '基準パワーを超えるインターバルと激しいスプリント', steady: '基準パワーを超えるインターバルと、その間の一定ペース' },
 };
 
 const metroModes: Record<MetroMode, string> = { off: 'オフ', click: 'クリック音', stroke: '「漕げ！」', andStroke: '「せーの、漕げ！」' };
@@ -384,6 +384,10 @@ const ja: Messages = {
     phases: (warm: string, cool: string) => `ウォームアップ ${warm} · クールダウン ${cool}を含む`,
     coachBoat: 'コーチボート',
     sprints: (n: number, secs: number) => `${n} × ${secs} 秒`,
+    includeSprints: 'スプリントを入れる',
+    includeSprintsHint: '一定の間隔で1分間ペースを上げます。オフにすると一定ペースで漕ぎます。',
+    includeDrillsHint: '落ち着いた区間で行う1分間の練習です。頻度と種類は「オプション」の「テクニック」で設定できます。',
+    noSprints: ' · スプリントなし',
     target: 'メイン目標',
     best: (time: string, dist: string) => `自己ベスト：${time} · ${dist}――紫のボートが再現します。`,
     /** fitness test: key numbers, how it works, safety note */

@@ -81,6 +81,7 @@ describe("Slot planner", () => {
   for (const int of INTS) {
     for (const min of [5, 10, 15, 20, 30, 45, 60]) plans.push([`time ${min} ${int}`, makePlan("time", min, int, 40)]);
     for (const d of [1000, 2000, 5000, 10000]) plans.push([`dist ${d} ${int}`, makePlan("dist", d, int, 40)]);
+    for (const min of [15, 30, 45, 60]) plans.push([`time ${min} ${int} no sprints`, makePlan("time", min, int, 40, undefined, false)]);
   }
 
   const checkRules = (plan: Plan, slots: TechSlot[]) => {
@@ -163,6 +164,11 @@ describe("Slot planner", () => {
       // 15 min hard: three minutes after the warm-up the intervals start, no time to settle in first
       if (int === "hard" && min === 15) continue;
       expect(planSlots(makePlan("time", min, int, 40), tech({ freq: "normal" })).length).toBeGreaterThan(0);
+    }
+  });
+  it("sprints off: still at least one drill", () => {
+    for (const int of INTS) for (const min of [20, 30, 45, 60]) for (const freq of FREQS) {
+      expect(planSlots(makePlan("time", min, int, 40, undefined, false), tech({ freq })).length, `${min} ${int} ${freq}`).toBeGreaterThan(0);
     }
   });
   it("hard workouts: drills only in the steady parts, never between the intervals", () => {

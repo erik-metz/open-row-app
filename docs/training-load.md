@@ -101,6 +101,10 @@ Changed after the workout of 2026-12-25 (`technique/slots.ts`, `technique/catalo
 - **No comments on the stroke form in the warm-up and cool-down.**
 - The heart rate stays visible for the whole cool-down, also during its reverse drill.
 
+**Sprints can be switched off** on the start page (`Settings.sprints`, time and distance workouts). Steady rowing then takes
+the place of each sprint and the recovery after it: easy and moderate are steady throughout, hard keeps its 3-minute
+intervals with a minute easy and 3 min at 85 % in between. Such runs have their own personal bests (key suffix `|steady`).
+
 **Same work per stroke.** Watts = work per stroke × stroke rate / 60, so a fixed wattage at a lower rate means pulling
 harder. The old plan asked for up to 350 J per stroke at 20 strokes/min, about 85 % of what the rower managed per stroke in
 the hardest minute of the step test. Low rates now also get lower watts. If a steady segment still averages below 90 % of its
