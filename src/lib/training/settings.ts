@@ -13,6 +13,8 @@ export interface Settings {
   mode: Mode;
   amount: number;
   intensity: Intensity;
+  /** sprints in time and distance workouts; off = steady rowing instead */
+  sprints: boolean;
   ref: number;
   refSet?: boolean;
   voice: boolean;
@@ -47,7 +49,7 @@ export interface Settings {
   viewDistance?: ViewDistance;
 }
 
-export const DEFAULT_SETTINGS: Settings = { mode: 'time', amount: 30, intensity: 'mod', ref: 35, voice: true, best: true, voiceURI: null, rate: 1.0, coachStyle: 'friendly', metro: 'andStroke',
+export const DEFAULT_SETTINGS: Settings = { mode: 'time', amount: 30, intensity: 'mod', sprints: true, ref: 35, voice: true, best: true, voiceURI: null, rate: 1.0, coachStyle: 'friendly', metro: 'andStroke',
   technique: { ...DEFAULT_TECHNIQUE }, device: { ...DEFAULT_DEVICE } };
 
 /** Values written by the prototype (German names) → current names. */
@@ -60,6 +62,7 @@ export function migrateSettings(stored: Partial<Settings> & Record<string, unkno
   if (LEGACY_COACH[s.coachStyle]) s.coachStyle = LEGACY_COACH[s.coachStyle];
   if (LEGACY_METRO[s.metro]) s.metro = LEGACY_METRO[s.metro];
   if (s.lang !== undefined && !isLocale(s.lang)) delete s.lang;
+  if (typeof s.sprints !== 'boolean') s.sprints = true;
   s.technique = migrateTechnique(stored.technique);
   s.device = migrateDevice(stored.device);
   if (s.experience !== undefined && !isExperience(s.experience)) delete s.experience;

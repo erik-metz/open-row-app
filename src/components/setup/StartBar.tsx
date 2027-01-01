@@ -21,7 +21,7 @@ export default function StartBar() {
   useAccount(); // the expected race power comes from the account
   const ready = dev.connected;
   const map = settings.mode === "race" ? raceCapacity().map : undefined;
-  const plan = makePlan(settings.mode, settings.amount, settings.intensity, settings.ref, map);
+  const plan = makePlan(settings.mode, settings.amount, settings.intensity, settings.ref, map, settings.sprints);
   const label = planLabel(settings.mode, settings.amount, settings.intensity, m, fmt);
   const summary = settings.mode === "test" ? label : `${label} · ${fmtTime(plan.total)}`;
 

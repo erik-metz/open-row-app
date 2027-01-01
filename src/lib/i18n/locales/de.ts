@@ -99,10 +99,10 @@ const coach: CoachTexts = {
   },
 };
 
-const intensity: Record<Intensity, { name: string; text: string }> = {
-  easy: { name: 'Gemütlich', text: 'Locker, ruhiger Rhythmus, ein paar kurze Steigerungen' },
-  mod: { name: 'Moderat', text: 'Gleichmäßiger Dauerzug mit regelmäßigen 60-s-Sprints' },
-  hard: { name: 'Auf Zug', text: 'Intervalle über der Dauerleistung und harte Sprints' },
+const intensity: Record<Intensity, { name: string; text: string; steady: string }> = {
+  easy: { name: 'Gemütlich', text: 'Locker, ruhiger Rhythmus, ein paar kurze Steigerungen', steady: 'Locker, ruhiger Rhythmus in gleichmäßigem Tempo' },
+  mod: { name: 'Moderat', text: 'Gleichmäßiger Dauerzug mit regelmäßigen 60-s-Sprints', steady: 'Gleichmäßiger Dauerzug mit ruhig wechselnder Zugrate' },
+  hard: { name: 'Auf Zug', text: 'Intervalle über der Dauerleistung und harte Sprints', steady: 'Intervalle über der Dauerleistung, dazwischen Dauerzug' },
 };
 
 const metroModes: Record<MetroMode, string> = { off: 'Aus', click: 'Klick', stroke: '„Zug!“', andStroke: '„Und – Zug!“' };
@@ -384,6 +384,10 @@ const de: Messages = {
     phases: (warm: string, cool: string) => `inkl. ${warm} Warm-up · ${cool} Cooldown`,
     coachBoat: 'Coach-Boot',
     sprints: (n: number, secs: number) => `${n} × ${secs} s`,
+    includeSprints: 'Sprints einbauen',
+    includeSprintsHint: 'In regelmäßigen Abständen eine schnellere Minute. Aus: stattdessen Dauerzug.',
+    includeDrillsHint: 'Einminütige Übungen in den ruhigen Phasen. Wie oft und welche: unter Optionen, Technik.',
+    noSprints: ' · ohne Sprints',
     target: 'Hauptziel',
     best: (time: string, dist: string) => `Bestleistung: ${time} · ${dist} – das lila Boot fährt sie nach.`,
     /** fitness test: key numbers, how it works, safety note */

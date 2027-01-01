@@ -18,7 +18,7 @@ export function runLabel(run: { key: string; label: string }, m: Messages, fmt: 
   const [mode, amount, int, ...flags] = run.key.split('|');
   if (mode === 'race' && Number(amount) > 0) return planLabel('race', Number(amount), 'mod', m, fmt);
   if ((mode === 'time' || mode === 'dist') && Number(amount) > 0 && (int === 'easy' || int === 'mod' || int === 'hard')) {
-    return planLabel(mode, Number(amount), int, m, fmt) + (flags.includes('tech') ? m.technique.ui.historySuffix : '');
+    return planLabel(mode, Number(amount), int, m, fmt) + (flags.includes('steady') ? m.start.noSprints : '') + (flags.includes('tech') ? m.technique.ui.historySuffix : '');
   }
   return run.label;
 }

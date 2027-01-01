@@ -99,10 +99,10 @@ const coach: CoachTexts = {
   },
 };
 
-const intensity: Record<Intensity, { name: string; text: string }> = {
-  easy: { name: '轻松', text: '放松、节奏平稳，穿插几次短暂加速' },
-  mod: { name: '中等', text: '匀速划为主，定期 60 秒冲刺' },
-  hard: { name: '高强度', text: '高于基础功率的间歇和高强度冲刺' },
+const intensity: Record<Intensity, { name: string; text: string; steady: string }> = {
+  easy: { name: '轻松', text: '放松、节奏平稳，穿插几次短暂加速', steady: '放松，节奏平稳均匀' },
+  mod: { name: '中等', text: '匀速划为主，定期 60 秒冲刺', steady: '匀速划，桨频平缓变化' },
+  hard: { name: '高强度', text: '高于基础功率的间歇和高强度冲刺', steady: '高于基础功率的间歇，其间匀速划' },
 };
 
 const metroModes: Record<MetroMode, string> = { off: '关闭', click: '咔嗒声', stroke: '“划！”', andStroke: '“准备—划！”' };
@@ -384,6 +384,10 @@ const zh: Messages = {
     phases: (warm: string, cool: string) => `含 热身 ${warm} · 放松 ${cool}`,
     coachBoat: '教练船',
     sprints: (n: number, secs: number) => `${n} × ${secs} 秒`,
+    includeSprints: '加入冲刺',
+    includeSprintsHint: '每隔一段时间加快一分钟。关闭后改为匀速划。',
+    includeDrillsHint: '在平稳阶段进行一分钟的练习。频率和内容可在“选项”的“技术”中设置。',
+    noSprints: ' · 无冲刺',
     target: '主要目标',
     best: (time: string, dist: string) => `个人最佳：${time} · ${dist}——紫色的船会重现它。`,
     /** fitness test: key numbers, how it works, safety note */

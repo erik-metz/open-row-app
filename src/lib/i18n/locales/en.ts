@@ -100,10 +100,11 @@ const coach: CoachTexts = {
   },
 };
 
-const intensity: Record<Intensity, { name: string; text: string }> = {
-  easy: { name: 'Easy', text: 'Relaxed, calm rhythm, a few short build-ups' },
-  mod: { name: 'Moderate', text: 'Even steady rowing with regular 60-second sprints' },
-  hard: { name: 'Hard', text: 'Intervals above your steady power and hard sprints' },
+/** `steady`: the text while sprints are switched off */
+const intensity: Record<Intensity, { name: string; text: string; steady: string }> = {
+  easy: { name: 'Easy', text: 'Relaxed, calm rhythm, a few short build-ups', steady: 'Relaxed, calm rhythm at an even pace' },
+  mod: { name: 'Moderate', text: 'Even steady rowing with regular 60-second sprints', steady: 'Even steady rowing in a calm rate ladder' },
+  hard: { name: 'Hard', text: 'Intervals above your steady power and hard sprints', steady: 'Intervals above your steady power with steady rowing in between' },
 };
 
 const metroModes: Record<MetroMode, string> = { off: 'Off', click: 'Click', stroke: '“Drive!”', andStroke: '“And – drive!”' };
@@ -386,6 +387,11 @@ const en = {
     phases: (warm: string, cool: string) => `incl. ${warm} warm-up · ${cool} cool-down`,
     coachBoat: 'Coach boat',
     sprints: (n: number, secs: number) => `${n} × ${secs} s`,
+    includeSprints: 'Include sprints',
+    includeSprintsHint: 'A faster minute at regular intervals. Off: steady rowing instead.',
+    includeDrillsHint: 'One-minute exercises in the calm phases. How often and which ones: under Options, Technique.',
+    /** added to the workout name in the history */
+    noSprints: ' · no sprints',
     target: 'Main target',
     best: (time: string, dist: string) => `Personal best: ${time} · ${dist} – the purple boat replays it.`,
     /** fitness test: key numbers, how it works, safety note */

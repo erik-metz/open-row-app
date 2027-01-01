@@ -99,10 +99,10 @@ const coach: CoachTexts = {
   },
 };
 
-const intensity: Record<Intensity, { name: string; text: string }> = {
-  easy: { name: 'Tranquille', text: 'Détendu, rythme calme, quelques courtes accélérations' },
-  mod: { name: 'Modéré', text: 'Endurance régulière avec des sprints de 60 s' },
-  hard: { name: 'Intense', text: 'Intervalles au-dessus de ta puissance d’endurance et sprints durs' },
+const intensity: Record<Intensity, { name: string; text: string; steady: string }> = {
+  easy: { name: 'Tranquille', text: 'Détendu, rythme calme, quelques courtes accélérations', steady: 'Détendu, rythme calme et régulier' },
+  mod: { name: 'Modéré', text: 'Endurance régulière avec des sprints de 60 s', steady: 'Endurance régulière avec de légers changements de cadence' },
+  hard: { name: 'Intense', text: 'Intervalles au-dessus de ta puissance d’endurance et sprints durs', steady: 'Intervalles au-dessus de ta puissance d’endurance, endurance régulière entre eux' },
 };
 
 const metroModes: Record<MetroMode, string> = { off: 'Désactivé', click: 'Clic', stroke: '« Tire ! »', andStroke: '« Et… tire ! »' };
@@ -384,6 +384,10 @@ const fr: Messages = {
     phases: (warm: string, cool: string) => `dont ${warm} d’échauffement · ${cool} de retour au calme`,
     coachBoat: 'Bateau du coach',
     sprints: (n: number, secs: number) => `${n} × ${secs} s`,
+    includeSprints: 'Inclure des sprints',
+    includeSprintsHint: 'Une minute plus rapide à intervalles réguliers. Désactivé : endurance régulière à la place.',
+    includeDrillsHint: 'Des exercices d’une minute dans les phases calmes. Fréquence et choix : dans Options, Technique.',
+    noSprints: ' · sans sprints',
     target: 'Objectif principal',
     best: (time: string, dist: string) => `Record personnel : ${time} · ${dist} – le bateau violet le rejoue.`,
     /** fitness test: key numbers, how it works, safety note */

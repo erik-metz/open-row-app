@@ -87,6 +87,8 @@ export interface GameConfig {
   opponent?: Aggressiveness;
   /** races: expected maximum aerobic power (training/race.ts); unset = from the steady power */
   map?: number;
+  /** time and distance workouts: false = steady rowing instead of the sprints */
+  sprints?: boolean;
 }
 
 export interface GameDeps {
@@ -160,9 +162,9 @@ export class Game {
     const { mode, amount } = cfg;
     s.mode = mode; s.amount = amount; s.intensity = cfg.intensity; s.ref = cfg.ref;
     const map = cfg.map ?? cfg.ref / REF_SHARE;
-    s.plan = makePlan(mode, amount, s.intensity, s.ref, map);
+    s.plan = makePlan(mode, amount, s.intensity, s.ref, map, cfg.sprints);
     s.race = mode === 'race' ? { expected: forecast(map, amount).secs, secs: null, said: null } : null;
-    s.key = techKey(planKey(mode, amount, s.intensity), mode === 'test' ? undefined : cfg.technique);
+    s.key = techKey(planKey(mode, amount, s.intensity, cfg.sprints), mode === 'test' ? undefined : cfg.technique);
     s.test = mode === 'test'
       ? { lowFor: 0, lowStart: null, warned: -1, result: null, failT: null, hadHr: false, hrGap: 0, hrLost: false,
         goal: testGoal(s.plan.test!, d.lastTestMap?.() || Math.round(cfg.ref / 0.72)) }

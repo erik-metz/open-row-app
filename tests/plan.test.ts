@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mainEnd, buildPlan, coachDistAt, coachTimeAtDist, makePlan, makeTestPlan, MOD_BASE, segAt, TEST_MAX_SPM, testSteps, type Intensity, type Plan } from "@/lib/training/plan";
+import { mainEnd, planKey, buildPlan, coachDistAt, coachTimeAtDist, makePlan, makeTestPlan, MOD_BASE, segAt, TEST_MAX_SPM, testSteps, type Intensity, type Plan } from "@/lib/training/plan";
 import { planLabel, runLabel, segLabel } from "@/lib/training/labels";
 import { segmentInfo } from "@/lib/ui/viewModel";
 import { makeFmt } from "@/lib/format";
@@ -147,6 +147,27 @@ describe("Plan generation – properties", () => {
       const p = makePlan("dist", m, int, 35);
       expect(coachDistAt(p, mainEnd(p)) - coachDistAt(p, p.warm)).toBeCloseTo(m, 3);
     }
+  });
+  it("sprints off: same length, no sprints, intervals stay in the hard plan", () => {
+    for (const int of INTS) {
+      for (const min of [3, 15, 30, 60]) {
+        const p = makePlan("time", min, int, 100, undefined, false);
+        expect(p.total).toBeCloseTo(min * 60);
+        expect(p.nSprint).toBe(0);
+        expect(p.segs.some((s) => s.kind === "sprint")).toBe(false);
+      }
+      expect(makePlan("time", 30, int, 100, undefined, false).segs.some((s) => s.kind === "work")).toBe(int === "hard");
+      const d = makePlan("dist", 5000, int, 35, undefined, false);
+      expect([...d.segs, ...d.main!.segs].some((s) => s.kind === "sprint")).toBe(false);
+      expect(coachDistAt(d, mainEnd(d)) - coachDistAt(d, d.warm)).toBeCloseTo(5000, 3);
+    }
+  });
+  it("sprints off: own key and name, existing keys unchanged", () => {
+    expect(planKey("time", 30, "mod")).toBe("time|30|mod");
+    expect(planKey("time", 30, "mod", false)).toBe("time|30|mod|steady");
+    expect(planKey("dist", 5000, "mod", false)).toBe("dist|5000|mod|net|steady");
+    expect(planKey("race", 5000, "mod", false)).toBe("race|5000");
+    expect(runLabel({ key: "time|30|mod|steady|tech", label: "" }, en, makeFmt("en-US"))).toBe("30 min · Moderate · no sprints · technique");
   });
   it("coach distance and time are inverse to each other", () => {
     const p = makePlan("time", 20, "hard", 60);

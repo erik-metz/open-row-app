@@ -6,6 +6,11 @@ describe("Settings – backward compatibility with the prototype", () => {
     expect(migrateSettings({})).toEqual(DEFAULT_SETTINGS);
   });
 
+  it("sprints are on unless switched off", () => {
+    expect(migrateSettings({ sprints: false }).sprints).toBe(false);
+    expect(migrateSettings({ sprints: null } as never).sprints).toBe(true);
+  });
+
   it("migrates the German coach style and metronome values", () => {
     const s = migrateSettings({ coachStyle: "nett", metro: "undzug" } as never);
     expect(s.coachStyle).toBe("friendly");

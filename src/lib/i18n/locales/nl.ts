@@ -99,10 +99,10 @@ const coach: CoachTexts = {
   },
 };
 
-const intensity: Record<Intensity, { name: string; text: string }> = {
-  easy: { name: 'Rustig', text: 'Ontspannen, rustig ritme, een paar korte versnellingen' },
-  mod: { name: 'Gemiddeld', text: 'Gelijkmatig duurroeien met regelmatige sprints van 60 s' },
-  hard: { name: 'Zwaar', text: 'Blokken boven je duurvermogen en harde sprints' },
+const intensity: Record<Intensity, { name: string; text: string; steady: string }> = {
+  easy: { name: 'Rustig', text: 'Ontspannen, rustig ritme, een paar korte versnellingen', steady: 'Ontspannen, rustig en gelijkmatig ritme' },
+  mod: { name: 'Gemiddeld', text: 'Gelijkmatig duurroeien met regelmatige sprints van 60 s', steady: 'Gelijkmatig duurroeien met rustig wisselend tempo' },
+  hard: { name: 'Zwaar', text: 'Blokken boven je duurvermogen en harde sprints', steady: 'Blokken boven je duurvermogen met duurroeien ertussen' },
 };
 
 const metroModes: Record<MetroMode, string> = { off: 'Uit', click: 'Klik', stroke: '‘Haal!’', andStroke: '‘En – haal!’' };
@@ -384,6 +384,10 @@ const nl: Messages = {
     phases: (warm: string, cool: string) => `incl. ${warm} warming-up · ${cool} cooling-down`,
     coachBoat: 'Coachboot',
     sprints: (n: number, secs: number) => `${n} × ${secs} s`,
+    includeSprints: 'Sprints inbouwen',
+    includeSprintsHint: 'Met regelmaat een snellere minuut. Uit: in plaats daarvan duurroeien.',
+    includeDrillsHint: 'Oefeningen van één minuut in de rustige fases. Hoe vaak en welke: onder Opties, Techniek.',
+    noSprints: ' · zonder sprints',
     target: 'Hoofddoel',
     best: (time: string, dist: string) => `Persoonlijk record: ${time} · ${dist} – de paarse boot roeit het na.`,
     /** fitness test: key numbers, how it works, safety note */
