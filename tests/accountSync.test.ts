@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { uploadLocal } from "@/lib/account/sync";
 import { importPayload } from "@/lib/account/schemas";
 import { importLocal } from "@/lib/server/workouts";
-import { bestWorstCurve, localSummary, periodTotals, segmentsFromStrokes, strokeSeries } from "@/lib/account/historyStats";
+import { bestWorstCurve, localSummary, niceMax, periodTotals, recentPeriods, segmentsFromStrokes, strokeSeries, trendPoints } from "@/lib/account/historyStats";
 import type { HistoryRun } from "@/lib/training/history";
 import { memoryStore } from "./helpers/memoryStore";
 import { run } from "./helpers/runs";
@@ -59,6 +59,25 @@ describe("history statistics", () => {
     expect(new Date(weeks[1].start).getDay()).toBe(1);
     const months = periodTotals(list, "month");
     expect(months.map((m) => [m.workouts, m.dist, m.kcal])).toEqual([[3, 7000, 150], [1, 300, 10]]);
+  });
+
+  it("recent weeks and months: oldest first, without gaps, also over a year and a clock change", () => {
+    const now = new Date("2027-01-01T12:00:00");
+    const list = [{ startedAt: "2026-12-29T08:00:00", durationS: 600, distanceM: 2000, kcal: 50 }, { startedAt: "2026-10-20T08:00:00", durationS: 300, distanceM: 900, kcal: 20 }];
+    const weeks = recentPeriods(list, "week", 12, now);
+    expect(weeks.map((w) => w.dist)).toEqual([0, 900, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2000]);
+    expect(weeks.every((w) => new Date(w.start).getDay() === 1)).toBe(true);
+    expect(recentPeriods(list, "month", 4, now).map((w) => w.dist)).toEqual([900, 0, 2000, 0]);
+  });
+  it("axis ends at a round value", () => {
+    expect([0, 3, 7, 10, 11, 41].map((v) => niceMax(v))).toEqual([1, 4, 8, 10, 20, 50]);
+    expect(niceMax(12300, 1000)).toBe(20000);
+  });
+  it("trend: finished workouts of 3 min or more, oldest first, with the average of the last five", () => {
+    const w = (i: number, avgWatts: number | null, x = {}) => ({ id: `w${i}`, startedAt: new Date(Date.UTC(2026, 10, i)).toISOString(), status: "finished", durationS: 600, avgWatts, avgSpm: null, avgHr: null, quality: null, ...x });
+    const pts = trendPoints([w(7, 70), w(6, 60), w(5, 50), w(4, 40), w(3, 30), w(2, 20), w(8, null), w(9, 99, { durationS: 60 }), w(10, 99, { status: "active" })], "avgWatts");
+    expect(pts.map((p) => p.v)).toEqual([20, 30, 40, 50, 60, 70]);
+    expect(pts.map((p) => p.avg)).toEqual([20, 25, 30, 35, 40, 50]);
   });
 
   it("segments, series and best/worst force curve from the stroke rows", () => {

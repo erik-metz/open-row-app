@@ -1,10 +1,10 @@
 "use client";
-/** History: weekly/monthly totals, the list of workouts, workout detail and the fitness-test trend.
+/** History: charts of the training volume and development, the list of workouts, workout detail and the fitness-test trend.
  *  Signed in: from the database; signed out: from this browser. */
 import { useCallback, useEffect, useState } from "react";
 import { fmtTime } from "@/lib/format";
 import { api, deleteItems } from "@/lib/account/sync";
-import { localDetail, localSummary, localTestSummary, periodTotals, type Period } from "@/lib/account/historyStats";
+import { localDetail, localSummary, localTestSummary } from "@/lib/account/historyStats";
 import type { TestSummary, WorkoutDetail, WorkoutSummary } from "@/lib/account/workoutRow";
 import { history, localRunId, tests } from "@/lib/training/history";
 import { runLabel } from "@/lib/training/labels";
@@ -14,6 +14,7 @@ import { useAccount } from "../account/useAccount";
 import RaceTimes from "../RaceTimes";
 import WorkoutView from "./WorkoutView";
 import LineChart from "./LineChart";
+import { TrendCard, VolumeCard } from "./ProgressCharts";
 
 interface Data { workouts: WorkoutSummary[]; tests: TestSummary[] }
 
@@ -76,45 +77,14 @@ export default function HistoryPage() {
         <WorkoutView id={selected} load={loadDetail} onBack={() => setSelected(null)} onDelete={() => remove("runs", [selected])} />
       ) : (
         <>
-          <Totals workouts={data.workouts} />
+          <VolumeCard workouts={data.workouts} />
+          <TrendCard workouts={data.workouts} onOpen={setSelected} />
           <div className="card" id="race-times"><h2>{m.race.title}</h2><RaceTimes /></div>
           <WorkoutList workouts={data.workouts} onOpen={setSelected} onDelete={(ids) => remove("runs", ids)} />
           <TestsCard tests={data.tests} onDelete={(id) => remove("tests", [id])} />
         </>
       )}
     </>
-  );
-}
-
-function Totals({ workouts }: { workouts: WorkoutSummary[] }) {
-  const { m, fmt } = useI18n();
-  const h = m.historyPage;
-  const [by, setBy] = useState<Period>("week");
-  if (!workouts.length) return null;
-  const rows = periodTotals(workouts, by).slice(0, 8);
-  const month = new Intl.DateTimeFormat(fmt.tag, { month: "long", year: "numeric" });
-  return (
-    <div className="card">
-      <div className="row" style={{ justifyContent: "space-between", marginBottom: 10 }}>
-        <h2 style={{ margin: 0 }}>{h.totals}</h2>
-        <div className="row">
-          {(["week", "month"] as const).map((p) => (
-            <button key={p} type="button" className={"chip" + (by === p ? " on" : "")} onClick={() => setBy(p)}>{h[p]}</button>
-          ))}
-        </div>
-      </div>
-      <table>
-        <tbody>
-          <tr><th>{h.period}</th><th>{h.workouts}</th><th>{h.time}</th><th>{h.distance}</th><th>{h.kcal}</th></tr>
-          {rows.map((r) => (
-            <tr key={r.start}>
-              <td>{by === "month" ? month.format(new Date(r.start)) : fmt.date(r.start)}</td>
-              <td>{r.workouts}</td><td>{fmtTime(r.secs)}</td><td>{fmt.dist(r.dist)}</td><td>{Math.round(r.kcal)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
   );
 }
 
@@ -146,7 +116,7 @@ function WorkoutList({ workouts, onOpen, onDelete }: {
           </div>
         ) : <button type="button" id="hist-select" onClick={() => setPicked(new Set())}>{h.select}</button>}
       </div>
-      <table>
+      <div className="hist-scroll"><table>
         <tbody>
           <tr>{picked && <th aria-hidden />}<th>{t.date}</th><th>{t.workout}</th><th>{t.time}</th><th>{t.distance}</th><th>{t.avgW}</th><th>{t.technique}</th><th>{t.points}</th></tr>
           {visible.map((w) => (
@@ -158,7 +128,7 @@ function WorkoutList({ workouts, onOpen, onDelete }: {
             </tr>
           ))}
         </tbody>
-      </table>
+      </table></div>
       {workouts.length > shown && <button type="button" style={{ marginTop: 12 }} onClick={() => setShown(shown + 30)}>{h.more}</button>}
     </div>
   );

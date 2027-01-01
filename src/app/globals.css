@@ -128,7 +128,7 @@ button:disabled { opacity: .45; cursor: default; }
 .st-stat-value { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.2; }
 .st-stat-sub { color: var(--muted); font-size: 14px; }
 .st-stat[data-tone="coach"] .st-stat-value { color: var(--cool); }
-.race-times { overflow-x: auto; }
+.race-times, .hist-scroll { overflow-x: auto; }
 .race-times td { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .st-best { display: flex; align-items: center; gap: 10px; margin: 12px 0 0; font-size: 15px; }
 .st-best i { flex: none; width: 12px; height: 12px; border-radius: 50%; border: 2px dashed var(--cool); }
@@ -399,6 +399,39 @@ tr.picked td { background: #4fb3ff14; }
 .cal-steps small { grid-column: 1 / -1; color: var(--muted); font-size: 14px; line-height: 1.45; }
 .st-selftest { margin-top: 14px; }
 .cal-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+
+/* history charts (components/history/ProgressCharts.tsx) */
+.pc-note { color: var(--muted); font-size: 14px; line-height: 1.45; margin: 0 0 12px; }
+.pc-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.pc-tiles .st-stat { text-align: left; border: 1px solid transparent; }
+.pc-tiles .st-stat.on { border-color: var(--accent); }
+.pc-tiles .st-stat-value { font-size: 22px; }
+.pc { position: relative; height: 220px; margin: 28px 0 40px; padding-left: 64px; }
+.pc-grid { position: absolute; left: 64px; right: 0; border-top: 1px solid var(--line); pointer-events: none; }
+.pc-grid span { position: absolute; right: 100%; top: -9px; padding-right: 10px; font-size: 12px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pc-plot { position: relative; height: 100%; display: flex; }
+.pc-slot { position: relative; flex: 1; min-width: 0; display: flex; align-items: flex-end; justify-content: center; outline: none; }
+.pc-slot.on { background: #ffffff0a; }
+.pc-slot:focus-visible { outline: 2px solid var(--accent); }
+.pc-slot i { width: min(24px, 70%); background: var(--accent); border-radius: 4px 4px 0 0; }
+.pc-slot span { position: absolute; top: calc(100% + 8px); font-size: 12px; color: var(--muted); white-space: nowrap; }
+.pc-trend { margin-top: 24px; }
+.pc-trend svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.pc-dot { position: absolute; width: 24px; height: 24px; margin: -12px 0 0 -12px; padding: 0; background: none; border-radius: 50%; display: grid; place-items: center; }
+#setup .pc-dot { min-height: 0; } /* wins over "#setup button" */
+.pc-dot::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--panel); }
+.pc-dot.on { z-index: 1; }
+.pc-dot.on::after { width: 12px; height: 12px; }
+.pc-end { position: absolute; top: calc(100% + 8px); font-size: 12px; color: var(--muted); }
+.pc-select { width: auto; min-height: 44px; }
+.pc-table summary { cursor: pointer; color: var(--muted); font-weight: 600; min-height: 44px; display: flex; align-items: center; gap: 8px; }
+.pc-table summary::before { content: "▸"; }
+.pc-table[open] summary::before { content: "▾"; }
+@media (max-width: 640px) {
+  .pc-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pc-slot span[data-minor] { display: none; }
+  .sc-tip { white-space: normal; width: max-content; max-width: 180px; }
+}
 
 /* ---------- Training view, new (Plan 5, the default view) ----------
    Font sizes come from lib/ui/viewStyle.ts as --fs-<role> (set by NewTrainingScreen), --vs is the scale.
